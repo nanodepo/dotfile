@@ -19,7 +19,6 @@ local terminal      = "uwsm app -- foot.desktop"
 local fileManager   = "uwsm app -- thunar.desktop"
 local launcher      = "uwsm app -- fuzzel"
 local browser       = "uwsm app -- google-chrome.desktop"
-local messenger     = "uwsm app -- org.telegram.desktop.desktop"
 local lockScreen    = "uwsm app -- hyprlock"
 local clipboardMenu = "uwsm app -- sh -lc 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'"
 local annotateShot  = "uwsm app -- sh -lc 'grim -g \"$(slurp)\" - | swappy -f -'"
@@ -146,10 +145,11 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + Q",         hl.dsp.window.close())
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm stop"))
-hl.bind(mainMod .. " + V",         hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + Space",     hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + D",             hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + Space",         hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }))
@@ -158,14 +158,9 @@ hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboardMenu))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(annotateShot))
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd(lockScreen))
 
-hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("phpstorm"))
-hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd(messenger))
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(fileManager))
-
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("uwsm app -- hyprshot -m window"))
-hl.bind("Print",               hl.dsp.exec_cmd("uwsm app -- hyprshot -m region"))
-hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("uwsm app -- hyprshot -m output"))
+hl.bind("Print",               hl.dsp.exec_cmd("uwsm app -- hyprshot -m output"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("uwsm app -- hyprshot -m region"))
 
 hl.bind(mainMod .. " + O", hl.dsp.layout("addmaster"))
 hl.bind(mainMod .. " + P", hl.dsp.layout("removemaster"))
