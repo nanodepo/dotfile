@@ -43,7 +43,7 @@ ADR фиксируют действующий выбор с существенн
 | [0023](0023-image-viewer.md) | imv как Wayland image viewer |
 | [0024](0024-chrome-aur-boundary.md) | Google Chrome и проверяемая AUR boundary |
 | [0025](0025-gvfs-backends.md) | Явный набор GVfs backends |
-| [0026](0026-docker-access.md) | Rootless Docker без `docker` group |
+| [0026](0026-docker-access.md) | Rootful Docker с группой `docker` (осознанный компромисс) |
 | [0027](0027-language-versions.md) | Единственный version owner каждого языка |
 | [0028](0028-language-tools.md) | LSP, formatter и debugger языковых профилей |
 | [0029](0029-backup.md) | Restic на encrypted external target |

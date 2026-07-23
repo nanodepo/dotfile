@@ -1077,10 +1077,9 @@ apply_aur_packages() {
 }
 
 #
-# Dev toolchain: post-package шаги владельцев версий (ADR 0027/0028).
-# Пакеты ставятся отдельно; здесь только toolchain-компоненты и user tools.
-# Rootless Docker (ADR 0026) — отдельная привилегированная стадия и здесь
-# автоматически не выполняется.
+# Dev toolchain: post-package шаги владельцев версий (ADR 0027/0028) и
+# включение rootful Docker (ADR 0026). Пакеты ставятся отдельно; здесь
+# toolchain-компоненты, user tools и привилегированное включение Docker.
 #
 rustup_default_missing() {
     command -v rustup >/dev/null 2>&1 || return 1
@@ -1111,11 +1110,15 @@ uv_tool_missing() {
     ! uv tool list 2>/dev/null | grep -q "^${tool}\b"
 }
 
-docker_rootless_pending() {
+docker_socket_pending() {
     command -v docker >/dev/null 2>&1 || return 1
-    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-    [ ! -S "${runtime_dir}/docker.sock" ] &&
-        [ "$(systemctl --user is-active docker.service 2>/dev/null || true)" != "active" ]
+    ! systemctl is-enabled docker.socket &>/dev/null &&
+        ! systemctl is-active docker.service &>/dev/null
+}
+
+docker_group_pending() {
+    command -v docker >/dev/null 2>&1 || return 1
+    ! id -nG "$(id -un)" 2>/dev/null | grep -qw docker
 }
 
 print_dev_toolchain_action() {
@@ -1148,13 +1151,13 @@ print_dev_toolchain_action() {
         action_count=$((action_count + 1))
     fi
 
-    if docker_rootless_pending; then
-        echo
-        echo "  Rootless Docker (ADR 0026) — отдельная привилегированная стадия, не автоматизируется:"
-        echo "    1. Проверьте /etc/subuid и /etc/subgid для \$USER (диапазон из фактического состояния)."
-        echo "    2. dockerd-rootless-setuptool.sh install"
-        echo "    3. systemctl --user enable --now docker.service"
-        echo "    4. Отдельно отключите rootful docker.service/docker.socket и выйдите из группы docker."
+    if docker_socket_pending; then
+        echo "  sudo systemctl enable --now docker.socket  # rootful Docker daemon (ADR 0026)"
+        action_count=$((action_count + 1))
+    fi
+    if docker_group_pending; then
+        printf '  sudo gpasswd -a %q docker  # доступ к Docker без sudo (root-equivalent, ADR 0026; нужен новый вход)\n' "$(id -un)"
+        action_count=$((action_count + 1))
     fi
 
     if [ "$action_count" -eq 0 ]; then
@@ -1206,6 +1209,19 @@ apply_dev_toolchain() {
     if uv_tool_missing "debugpy"; then
         uv tool install debugpy ||
             { echo "Не удалось установить debugpy." >&2; APPLY_SKIPPED=1; }
+    fi
+
+    if docker_socket_pending; then
+        sudo systemctl enable --now docker.socket ||
+            { echo "Не удалось включить docker.socket." >&2; APPLY_SKIPPED=1; }
+    fi
+    if docker_group_pending; then
+        if sudo gpasswd -a "$(id -un)" docker; then
+            echo "Членство в группе docker вступит в силу после нового входа."
+        else
+            echo "Не удалось добавить пользователя в группу docker." >&2
+            APPLY_SKIPPED=1
+        fi
     fi
 }
 
@@ -1613,7 +1629,6 @@ check_desktop() {
 # 3. Обнаружение конфликтов и проверка безопасности
 #
 check_conflicts() {
-    local user="${USER:-$(id -un)}"
     echo -e "\n${COLOR_BOLD}=== 3. Проверка конфликтов и безопасности ===${COLOR_RESET}"
 
     # Конфликт нескольких демонов уведомлений
@@ -1630,18 +1645,7 @@ check_conflicts() {
         log_warn "Демон уведомлений (mako/dunst/swaync) не запущен в данный момент"
     fi
 
-    # Docker security checks (ADR 0026)
-    if systemctl is-active docker.service &>/dev/null; then
-        log_warn "Запущен rootful Docker unit (docker.service). Рекомендуется использовать Rootless Docker (ADR 0026)"
-    else
-        log_ok "Rootful docker.service не запущен"
-    fi
-
-    if groups "${user}" 2>/dev/null | grep -q '\bdocker\b'; then
-        log_warn "Пользователь $user состоит в группе 'docker' (дает root-подобный доступ к системе; ADR 0026)"
-    else
-        log_ok "Пользователь $user не состоит в группе 'docker'"
-    fi
+    # Docker: rootful daemon — норма (ADR 0026), проверяется в блоке dev.
 }
 
 #
@@ -1649,7 +1653,6 @@ check_conflicts() {
 #
 check_dev() {
     local user="${USER:-$(id -un)}"
-    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     echo -e "\n${COLOR_BOLD}=== 4. Development-проверки ===${COLOR_RESET}"
 
     # Python
@@ -1707,32 +1710,22 @@ check_dev() {
         log_warn "PHP не установлен (необязательное dev-окружение)"
     fi
 
-    # Rootless Docker
+    # Docker — rootful daemon (ADR 0026)
     if command -v docker &>/dev/null; then
         log_ok "Docker CLI доступен"
-        if [ -S "${runtime_dir}/docker.sock" ] || systemctl --user is-active docker.service &>/dev/null; then
-            log_ok "Rootless Docker user service/socket активен"
+        if systemctl is-enabled docker.socket &>/dev/null || systemctl is-active docker.service &>/dev/null; then
+            log_ok "Rootful Docker daemon включён (docker.socket/service; ADR 0026)"
         else
-            log_warn "Rootless Docker user service не запущен (systemctl --user status docker.service)"
+            log_warn "Rootful Docker daemon не включён (ADR 0026 выбирает rootful; sudo systemctl enable --now docker.socket)"
         fi
-    fi
 
-    if systemctl is-active docker.service &>/dev/null; then
-        log_warn "Запущен rootful Docker unit (docker.service). Рекомендуется использовать Rootless Docker (ADR 0026)"
+        if groups "${user}" 2>/dev/null | grep -q '\bdocker\b'; then
+            log_ok "Пользователь $user в группе 'docker' (root-equivalent, принято осознанно; ADR 0026)"
+        else
+            log_warn "Пользователь $user не в группе 'docker' (ADR 0026 предполагает членство для workflow без sudo)"
+        fi
     else
-        log_ok "Rootful docker.service не запущен"
-    fi
-
-    if groups "${user}" 2>/dev/null | grep -q '\bdocker\b'; then
-        log_warn "Пользователь $user состоит в группе 'docker' (дает root-подобный доступ к системе; ADR 0026 требует rootless)"
-    else
-        log_ok "Пользователь $user не состоит в группе 'docker'"
-    fi
-
-    if grep -q "^${user}:" /etc/subuid 2>/dev/null && grep -q "^${user}:" /etc/subgid 2>/dev/null; then
-        log_ok "Subordinate IDs в /etc/subuid и /etc/subgid настроены"
-    else
-        log_warn "Subordinate IDs для $user отсутствуют в /etc/subuid или /etc/subgid"
+        log_warn "Docker CLI не установлен (dev bundle, ADR 0026)"
     fi
 
     # Проверка владельца файлов в ~ (не должны быть заблокированы под root)

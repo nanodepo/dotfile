@@ -44,8 +44,8 @@
 | image viewer | [imv](https://sr.ht/~exec64/imv/) | native Wayland image viewer |
 | Google Chrome | [`google-chrome` AUR](https://aur.archlinux.org/packages/google-chrome), [Chrome](https://www.google.com/chrome/) | AUR recipe, vendor artifact и product source |
 | GVfs | [GVfs](https://gitlab.gnome.org/GNOME/gvfs), [`gvfs-mtp`](https://archlinux.org/packages/extra/x86_64/gvfs-mtp/) | split backends для GIO resources |
-| Docker security | [rootless mode](https://docs.docker.com/engine/security/rootless/), [daemon attack surface](https://docs.docker.com/engine/security/) | rootless prerequisites и rootful privilege boundary |
-| Docker на Arch | [Docker](https://wiki.archlinux.org/title/Docker) | Arch packages, rootless extras и subordinate IDs |
+| Docker security | [daemon attack surface](https://docs.docker.com/engine/security/), [port publishing](https://docs.docker.com/engine/network/port-publishing/) | rootful privilege boundary и network hardening |
+| Docker на Arch | [Docker](https://wiki.archlinux.org/title/Docker) | Arch packages и rootful daemon setup |
 | PHP versions | [supported versions](https://www.php.net/supported-versions.php), [Composer platform dependencies](https://getcomposer.org/doc/articles/composer-platform-dependencies.md) | supported runtime и project constraints |
 | Node.js versions | [fnm](https://github.com/Schniz/fnm), [Corepack](https://nodejs.org/download/release/v25.8.0/docs/api/corepack.html) | project-local Node selection и package-manager boundary |
 | Go versions | [Go toolchains](https://go.dev/doc/toolchain) | `go.mod`/`go.work` toolchain selection |

@@ -143,18 +143,13 @@ readonly -a DEV_OFFICIAL_PACKAGES=(
     php
     composer
 
-    # Rootless Docker (ADR 0026)
+    # Docker — rootful daemon (ADR 0026)
     docker
     docker-compose
     docker-buildx
-    slirp4netns
-    fuse-overlayfs
 )
 
 readonly -a DEV_AUR_PACKAGES=(
-    # Rootless Docker extras (ADR 0026)
-    docker-rootless-extras
-
     # PHP LSP (ADR 0028)
     phpactor
 )

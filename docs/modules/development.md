@@ -6,15 +6,16 @@ Development добавляет рабочие инструменты профи�
 
 | Возможность | Провайдер | Пакеты | Статус |
 |---|---|---|---|
-| `container-runtime` | Rootless Docker Engine | `docker`, AUR `docker-rootless-extras`, rootless dependencies | `planned` |
+| `container-runtime` | Rootful Docker Engine | `docker` | `planned` |
 | `container-compose` | Docker Compose plugin | `docker-compose` | `planned` |
 | `container-build` | Buildx | `docker-buildx` | `planned` |
 
 Docker выбран за совместимость с рабочими проектами и распространёнными
-Compose workflows. Базовая модель — rootless daemon по
-[ADR-0026](../decisions/0026-docker-access.md): system daemon выключен,
-пользователь отсутствует в группе `docker`, а изменения subordinate IDs
-подтверждаются отдельно.
+Compose workflows. Базовая модель — rootful daemon по
+[ADR-0026](../decisions/0026-docker-access.md): `docker.service`/`docker.socket`
+включены, пользователь состоит в группе `docker` (root-equivalent, принято
+осознанно), а сетевой hardening (bind к `127.0.0.1`, firewall) закрывается
+отдельно.
 
 ## Языковые профили
 
@@ -34,18 +35,19 @@ Version owners и project metadata определены в
 ## Ресурсы и входы
 
 - Файлы: Docker client/daemon policy и отдельные конфиги каждого языка.
-- Юниты: rootless Docker user unit; system Docker unit должен быть выключен;
-  языковые профили не включают постоянные daemon по умолчанию.
+- Юниты: system `docker.service`/`docker.socket` включены; языковые профили не
+  включают постоянные daemon по умолчанию.
 - Facts: архитектура, virtualisation support, доступные project files.
 - Preferences: активные языки, version strategy, container access model, editor integrations.
 - Secrets: registry credentials, package tokens и signing keys хранятся вне репозитория.
 
 ## Привилегии и жизненный цикл
 
-Пакеты, AUR build и изменения `/etc/subuid`/`/etc/subgid` требуют подтверждения;
-rootless Docker user service не требует `sudo`. Apply не глобализует project
-dependencies. Reload ограничен daemon configuration. Rollback не удаляет
-images, volumes, source trees, package caches и project environments.
+Пакеты и AUR build требуют подтверждения; включение `docker.socket` и добавление
+пользователя в группу `docker` — отдельные привилегированные действия через
+точечный `sudo`. Apply не глобализует project dependencies. Reload ограничен
+daemon configuration. Rollback не удаляет images, volumes, source trees, package
+caches и project environments.
 
 ## Проверка и приёмка
 
