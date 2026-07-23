@@ -1,0 +1,5 @@
+.config/btop/module.toml
+.config/eww/module.toml
+.config/git/module.toml
+.config/gtk/module.toml
+.config/nvim/module.toml

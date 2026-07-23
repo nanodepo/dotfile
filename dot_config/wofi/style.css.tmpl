@@ -1,0 +1,74 @@
+/* Стиль лаунчера. Цвета приходят из [data.palette]. */
+
+@define-color bg_deep #{{ .palette.bgDeep }};
+@define-color bg_base #{{ .palette.bgBase }};
+@define-color bg_raised #{{ .palette.bgRaised }};
+@define-color fg_base #{{ .palette.fgBase }};
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 12px;
+}
+
+window {
+  background-color: @bg_base;
+  color: @fg_base;
+  border-radius: 8px;
+}
+
+/* Поле ввода в фокусе инвертирует фон и текст: фокус виден без цвета. */
+
+#input {
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: @bg_raised;
+  color: @fg_base;
+}
+
+#input:focus {
+  border: 1px solid @fg_base;
+  background-color: @fg_base;
+  color: @bg_deep;
+  outline: none;
+  box-shadow: none;
+}
+
+#outer-box {
+  margin: 20px;
+  padding: 0;
+  background-color: @bg_base;
+}
+
+#inner-box {
+  padding: 16px 0 0 0;
+  background-color: @bg_base;
+}
+
+/* Строка списка — один кегль плюс отступ 4. Чётные и нечётные не различаются:
+   чередование подложек в двух колонках читается как ошибка выравнивания. */
+
+#entry {
+  padding: 4px 16px;
+  background-color: @bg_base;
+}
+
+#entry:nth-child(even) {
+  background-color: @bg_base;
+}
+
+#entry:selected {
+  border: none;
+  border-radius: 6px;
+  background-color: @bg_raised;
+}
+
+#text {
+  padding: 4px;
+  color: @fg_base;
+}
+
+#text:selected {
+  color: @fg_base;
+}

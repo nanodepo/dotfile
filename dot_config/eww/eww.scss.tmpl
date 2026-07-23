@@ -1,0 +1,154 @@
+// Оформление дашборда. Цвета приходят из [data.palette]. Pango-разметка в
+// `eww.yuck` не видит переменных SCSS, поэтому хекс внутри разметки запрещён,
+// а каждая роль клавиши имеет свой класс.
+//
+// `all: unset` в `*` сбрасывает и кегль, поэтому размер объявляет каждый класс.
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", "Noto Sans", "Noto Color Emoji";
+  color: #{{ .palette.fgBase }};
+}
+
+// --- сетка ------------------------------------------------------------------
+
+.dashboard {
+  padding: 20px;
+}
+
+// Собственного фона у ячейки нет: она лежит прямо на обоях.
+.cell {
+  padding: 12px;
+}
+
+// --- часы и метрики ---------------------------------------------------------
+
+.clock {
+  font-size: 96px;
+  font-weight: 900;
+  letter-spacing: -4px;
+  color: #{{ .palette.fgBase }};
+}
+
+.date {
+  font-size: 16px;
+  font-weight: 600;
+  color: #{{ .palette.fgMuted }};
+}
+
+.metrics {
+  margin-top: 4px;
+}
+
+.metric-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #{{ .palette.attention }};
+}
+
+.metric-value {
+  font-size: 12px;
+  font-weight: 400;
+  color: #{{ .palette.fgSoft }};
+}
+
+// Источник ещё не ответил: вместо значения `—`.
+.metric-empty {
+  font-size: 12px;
+  font-weight: 400;
+  color: #{{ .palette.fgDim }};
+}
+
+// Источник недоступен: вместо значения `?`.
+.metric-failed {
+  font-size: 12px;
+  font-weight: 400;
+  color: #{{ .palette.error }};
+}
+
+// --- карточка шпаргалки -----------------------------------------------------
+
+.vimcard-head {
+  margin-bottom: 8px;
+}
+
+.vimcard-sigil {
+  font-size: 16px;
+  font-weight: 700;
+  color: #{{ .palette.warning }};
+}
+
+.vimcard-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #{{ .palette.attention }};
+}
+
+.vimcard-ext {
+  font-size: 13px;
+  font-weight: 700;
+  color: #{{ .palette.fgDim }};
+}
+
+.vdesc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #{{ .palette.fgSoft }};
+}
+
+// --- роли клавиш ------------------------------------------------------------
+//
+// Кегль и начертание у всех ролей общие, различает их только цвет. Клавиша без
+// роли остаётся на `fg_base` из `*`.
+
+.k-mode,
+.k-motion,
+.k-edit,
+.k-combo,
+.k-ex,
+.k-leader,
+.k-slot,
+.k-sep {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+// Вход в режим и суффикс сочетания с leader.
+.k-mode {
+  color: #{{ .palette.attention }};
+}
+
+// Движение, goto, символ текстового объекта.
+.k-motion {
+  color: #{{ .palette.accentAlt }};
+}
+
+// Правка и повтор действия.
+.k-edit {
+  color: #{{ .palette.ok }};
+}
+
+// Esc и сочетания с Ctrl или Shift.
+.k-combo {
+  color: #{{ .palette.error }};
+}
+
+// Ex-команда и командная строка.
+.k-ex {
+  color: #{{ .palette.hint }};
+}
+
+// Префикс leader.
+.k-leader {
+  color: #{{ .palette.warning }};
+}
+
+// Место подстановки: шаблон, символ, имя.
+.k-slot {
+  color: #{{ .palette.accent }};
+}
+
+// Разделитель внутри сочетания.
+.k-sep {
+  color: #{{ .palette.fgDim }};
+}

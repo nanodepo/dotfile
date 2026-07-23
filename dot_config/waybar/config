@@ -1,0 +1,84 @@
+{
+  // Панель — dock на верхнем слое, высота 24. Слева воркспейсы, справа
+  // состояние системы: батарея, звук, раскладка, часы.
+  "layer": "top",
+  "height": 24,
+  "mode": "dock",
+
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+
+  "modules-center": [],
+
+  "modules-right": [
+    "battery",
+    "network",
+    "pulseaudio",
+    "hyprland/language",
+    "clock"
+  ],
+
+  // Индикатор воркспейса — глиф; активность передаётся цветом, а не подложкой.
+  "hyprland/workspaces": {
+    "format": "●"
+  },
+
+  // Числовое значение выводится всегда: цвет остаётся вторым носителем смысла.
+  // Пороги совпадают со шкалой серьёзности в style.css.
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "tooltip-format": "{timeTo} | {power}w",
+    "format-icons": [ "󰂃", "󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹" ],
+
+    "states": {
+      "critical": 10,
+      "warning": 25,
+      "low": 50,
+      "full": 100
+    }
+  },
+
+  "network": {
+    "format-wifi": " {essid}",
+    "format-ethernet": "󰈀 {ipaddr}",
+    "format-disconnected": "󰖪",
+    "tooltip-format": "{ifname} via {gwaddr}",
+    "on-click": "nm-connection-editor"
+  },
+
+  // Громкость меняется колесом. Обработчиков нажатия нет: микшера в системе
+  // не установлено.
+  "pulseaudio": {
+    "scroll-step": 5,
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟",
+
+    "format-icons": {
+      "default": [ "󰕿", "󰖀", "󰕾", "󱄠" ]
+    },
+
+    "tooltip": false
+  },
+
+  // Текущая раскладка видна текстом, а не флагом; нажатие меняет вторую пару.
+  "hyprland/language": {
+    "format": "󰌌 {}",
+    "format-en": "us",
+    "format-ru": "ru",
+    "format-th": "th",
+
+    "keyboard-name": "keyd-virtual-keyboard",
+
+    "on-click": "hyprctl keyword input:kb_layout us,ru",
+    "on-click-right": "hyprctl keyword input:kb_layout us,th"
+  },
+
+  "clock": {
+    "timezone": "Europe/Kyiv",
+    "format": "󰅐 {:%H:%M}",
+
+    "tooltip": true,
+    "tooltip-format": "{:%e %B, %A}"
+  }
+}

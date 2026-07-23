@@ -1,0 +1,470 @@
+;; --- источники данных ----------------------------------------------------
+;;
+;; Источник, который не смог получить значение, печатает `?`. Пустая строка
+;; означает «ответа ещё не было»: метрика показывает `—` и не схлопывает
+;; раскладку.
+
+(defpoll time  :interval "1s"  "date '+%H:%M:%S'")
+(defpoll today :interval "60s" "date '+%A, %d %B %Y'")
+
+(defpoll cpu :interval "2s"
+  "top -bn2 -d 0.4 | awk '/^%Cpu/ {u = 100 - $8; ok = 1} END {if (ok) printf \"%d%%\", u; else printf \"?\"}'")
+
+(defpoll ram :interval "2s"
+  "free -m | awk '/^Mem:/ {ok = 1; printf \"%d%% (%.1fG / %.1fG)\", $3/$2*100, $3/1024, $2/1024} END {if (!ok) printf \"?\"}'")
+
+(deflisten net "~/.config/eww/scripts/netrate.sh CloudflareWARP")
+
+;; --- общие виджеты -------------------------------------------------------
+
+(defwidget metric [name value failed]
+  (box :orientation "h" :space-evenly false :spacing 8
+    (label :text name :class "metric-name")
+    (label :text {value == "" ? "—" : (failed ? "?" : value)}
+           :class {value == "" ? "metric-empty" : (failed ? "metric-failed" : "metric-value")})))
+
+(defwidget panel []
+  (box :orientation "v" :space-evenly false :spacing 8 :class "panel"
+    (label :text time  :class "clock")
+    (label :text today :class "date")
+    (box   :orientation "h" :space-evenly false :spacing 20 :class "metrics"
+      (metric :name "CPU" :value cpu :failed {cpu == "?"})
+      (metric :name "RAM" :value ram :failed {ram == "?"})
+      (metric :name "NET" :value net :failed {matches(net, "not found")}))))
+
+(defwidget section-head [title]
+  (box :orientation "h" :space-evenly false :spacing 8 :class "vimcard-head"
+    (label :text "~"   :class "vimcard-sigil")
+    (label :text title :class "vimcard-title")
+    (label :text ".md" :class "vimcard-ext")))
+
+;; Клавиша шпаргалки. Цвет приходит ролевым классом SCSS; роли объявлены в
+;; `eww.scss`:
+;;
+;;   mode   — вход в режим, суффикс сочетания с leader
+;;   motion — движение, goto, символ текстового объекта
+;;   edit   — правка, повтор действия
+;;   combo  — Esc и сочетания с Ctrl или Shift
+;;   ex     — ex-команда и командная строка
+;;   leader — префикс leader
+;;   slot   — место подстановки: шаблон, символ, имя
+;;   sep    — разделитель внутри сочетания
+(defwidget vkey [role text]
+  (label :text text :class "k-${role}"))
+
+;; Соседние клавиши без зазора: `leader-ff`, `d{m}`, `:%s/old/new/g`.
+(defwidget vjoin []
+  (box :orientation "h" :space-evenly false :spacing 0
+    (children)))
+
+(defwidget vrow [desc]
+  (box :orientation "h" :space-evenly false :spacing 16 :class "vrow"
+    (box :orientation "h" :space-evenly false :spacing 16 :class "vkeys"
+         :halign "start" :width 180
+      (children))
+    (label :text desc :class "vdesc" :xalign 0)))
+
+;; --- секции --------------------------------------------------------------
+
+(defwidget vimcard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "minimal vim")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "insert: до / после / строка ниже / выше"
+        (vkey :role "mode" :text "i")
+        (vkey :role "mode" :text "a")
+        (vkey :role "mode" :text "o")
+        (vkey :role "mode" :text "O"))
+      (vrow :desc "выход в normal"
+        (vkey :role "combo" :text "Esc")
+        (vkey :role "combo" :text "C-["))
+      (vrow :desc "visual: символ / строка / блок"
+        (vkey :role "mode"  :text "v")
+        (vkey :role "mode"  :text "V")
+        (vkey :role "combo" :text "C-v"))
+      (vrow :desc "влево / вниз / вверх / вправо"
+        (vkey :role "motion" :text "h")
+        (vkey :role "motion" :text "j")
+        (vkey :role "motion" :text "k")
+        (vkey :role "motion" :text "l"))
+      (vrow :desc "след. / пред. / конец слова"
+        (vkey :role "motion" :text "w")
+        (vkey :role "motion" :text "b")
+        (vkey :role "motion" :text "e"))
+      (vrow :desc "начало / первый непустой / конец строки"
+        (vkey :role "motion" :text "0")
+        (vkey :role "motion" :text "^")
+        (vkey :role "motion" :text "$"))
+      (vrow :desc "в начало / в конец файла"
+        (vkey :role "motion" :text "gg")
+        (vkey :role "motion" :text "G"))
+      (vrow :desc "удалить / скопировать строку / вставить"
+        (vkey :role "edit" :text "dd")
+        (vkey :role "edit" :text "yy")
+        (vkey :role "edit" :text "p"))
+      (vrow :desc "undo / redo"
+        (vkey :role "edit"  :text "u")
+        (vkey :role "combo" :text "C-r"))
+      (vrow :desc "поиск / следующий / предыдущий"
+        (vjoin
+          (vkey :role "ex"   :text "/")
+          (vkey :role "slot" :text "pat"))
+        (vkey :role "edit" :text "n")
+        (vkey :role "edit" :text "N"))
+      (vrow :desc "замена во всём файле"
+        (vjoin
+          (vkey :role "ex"   :text ":%s")
+          (vkey :role "sep"  :text "/")
+          (vkey :role "slot" :text "old")
+          (vkey :role "sep"  :text "/")
+          (vkey :role "slot" :text "new")
+          (vkey :role "sep"  :text "/")
+          (vkey :role "ex"   :text "g")))
+      (vrow :desc "повторить последнее изменение"
+        (vkey :role "edit" :text ".")))))
+
+(defwidget bufwincard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "buffers & windows")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "сохранить файл"
+        (vkey :role "combo" :text "C-s"))
+      (vrow :desc "выйти / выйти из всех"
+        (vkey :role "ex" :text ":q")
+        (vkey :role "ex" :text ":qa"))
+      (vrow :desc "сохранить и выйти"
+        (vkey :role "ex" :text ":wq")
+        (vkey :role "ex" :text ":x"))
+      (vrow :desc "закрыть окно"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "edit"   :text "q")))
+      (vrow :desc "следующий / предыдущий буфер"
+        (vkey :role "combo" :text "S-l")
+        (vkey :role "combo" :text "S-h"))
+      (vrow :desc "снять подсветку поиска"
+        (vkey :role "combo" :text "Esc"))
+      (vrow :desc "горизонтальный / вертикальный сплит"
+        (vkey :role "ex" :text ":split")
+        (vkey :role "ex" :text ":vsplit"))
+      (vrow :desc "окно влево / вниз / вверх / вправо"
+        (vkey :role "combo" :text "C-h")
+        (vkey :role "combo" :text "C-j")
+        (vkey :role "combo" :text "C-k")
+        (vkey :role "combo" :text "C-l"))
+      (vrow :desc "изменить высоту окна"
+        (vkey :role "combo" :text "C-Up")
+        (vkey :role "combo" :text "C-Down"))
+      (vrow :desc "изменить ширину окна"
+        (vkey :role "combo" :text "C-Left")
+        (vkey :role "combo" :text "C-Right"))
+      (vrow :desc "оставить только это окно"
+        (vkey :role "combo" :text "C-w")
+        (vkey :role "edit"  :text "o")))))
+
+(defwidget textobjcard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "text objects")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "оператор + motion"
+        (vjoin
+          (vkey :role "edit" :text "d")
+          (vkey :role "slot" :text "{m}"))
+        (vjoin
+          (vkey :role "edit" :text "c")
+          (vkey :role "slot" :text "{m}"))
+        (vjoin
+          (vkey :role "edit" :text "y")
+          (vkey :role "slot" :text "{m}")))
+      (vrow :desc "слово / слово с пробелом"
+        (vjoin
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "w"))
+        (vjoin
+          (vkey :role "mode"   :text "a")
+          (vkey :role "motion" :text "w")))
+      (vrow :desc "внутри кавычек / с кавычками"
+        (vjoin
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "\""))
+        (vjoin
+          (vkey :role "mode"   :text "a")
+          (vkey :role "motion" :text "\"")))
+      (vrow :desc "внутри ( ) / со скобками"
+        (vjoin
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "("))
+        (vjoin
+          (vkey :role "mode"   :text "a")
+          (vkey :role "motion" :text "(")))
+      (vrow :desc "внутри { } / с фигурными"
+        (vjoin
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "{"))
+        (vjoin
+          (vkey :role "mode"   :text "a")
+          (vkey :role "motion" :text "{")))
+      (vrow :desc "параграф / с пустыми строками"
+        (vjoin
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "p"))
+        (vjoin
+          (vkey :role "mode"   :text "a")
+          (vkey :role "motion" :text "p")))
+      (vrow :desc "над словом: del / change / yank"
+        (vjoin
+          (vkey :role "edit"   :text "d")
+          (vkey :role "motion" :text "w"))
+        (vjoin
+          (vkey :role "edit"   :text "c")
+          (vkey :role "motion" :text "w"))
+        (vjoin
+          (vkey :role "edit"   :text "y")
+          (vkey :role "motion" :text "w")))
+      (vrow :desc "del / change внутри кавычек"
+        (vjoin
+          (vkey :role "edit"   :text "d")
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "\""))
+        (vjoin
+          (vkey :role "edit"   :text "c")
+          (vkey :role "mode"   :text "i")
+          (vkey :role "motion" :text "\"")))
+      (vrow :desc "найти / до символа в строке"
+        (vjoin
+          (vkey :role "motion" :text "f")
+          (vkey :role "slot"   :text "<c>"))
+        (vjoin
+          (vkey :role "motion" :text "t")
+          (vkey :role "slot"   :text "<c>")))
+      (vrow :desc "повторить find / в обратную сторону"
+        (vkey :role "edit" :text ";")
+        (vkey :role "edit" :text ","))
+      (vrow :desc "visual: отступ +/-, авто-формат"
+        (vkey :role "edit" :text ">")
+        (vkey :role "edit" :text "<")
+        (vkey :role "edit" :text "="))
+      (vrow :desc "вернуть последнее выделение"
+        (vkey :role "motion" :text "gv")))))
+
+(defwidget treecard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "neo-tree")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "открыть дерево слева"
+        (vkey :role "combo" :text "C-n"))
+      (vrow :desc "переключить (toggle)"
+        (vkey :role "combo" :text "C-t"))
+      (vrow :desc "показать текущий файл в дереве"
+        (vkey :role "combo" :text "C-f"))
+      (vrow :desc "открыть файл / развернуть папку"
+        (vkey :role "edit"  :text "o")
+        (vkey :role "edit"  :text "l")
+        (vkey :role "combo" :text "Enter"))
+      (vrow :desc "свернуть папку"
+        (vkey :role "edit" :text "h"))
+      (vrow :desc "создать файл / папку"
+        (vkey :role "edit" :text "a"))
+      (vrow :desc "удалить"
+        (vkey :role "edit" :text "d"))
+      (vrow :desc "переименовать"
+        (vkey :role "edit" :text "r"))
+      (vrow :desc "копировать / переместить"
+        (vkey :role "edit" :text "c")
+        (vkey :role "edit" :text "m"))
+      (vrow :desc "обновить дерево"
+        (vkey :role "edit" :text "R"))
+      (vrow :desc "показать все маппинги"
+        (vkey :role "edit" :text "?")))))
+
+(defwidget telescard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "telescope")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "найти файл по имени"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "ff")))
+      (vrow :desc "поиск по содержимому (live grep)"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "fg")))
+      (vrow :desc "открытые буферы"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "fb")))
+      (vrow :desc "недавние файлы"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "fr")))
+      (vrow :desc "поиск в справке vim"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "fh")))
+      (vrow :desc "символы в текущем файле"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "fs")))
+      (vrow :desc "следующий / предыдущий результат"
+        (vkey :role "combo" :text "C-j")
+        (vkey :role "combo" :text "C-k"))
+      (vrow :desc "открыть в текущем окне"
+        (vkey :role "combo" :text "Enter"))
+      (vrow :desc "верт. / гор. сплит"
+        (vkey :role "combo" :text "C-v")
+        (vkey :role "combo" :text "C-x"))
+      (vrow :desc "открыть в новой вкладке"
+        (vkey :role "combo" :text "C-t"))
+      (vrow :desc "подсказка (insert / normal)"
+        (vkey :role "combo" :text "C-/")
+        (vkey :role "edit"  :text "?"))
+      (vrow :desc "закрыть"
+        (vkey :role "combo" :text "Esc")))))
+
+(defwidget lspcard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "LSP & diagnostics")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "к определению"
+        (vkey :role "motion" :text "gd"))
+      (vrow :desc "к объявлению"
+        (vkey :role "motion" :text "gD"))
+      (vrow :desc "все использования (references)"
+        (vkey :role "motion" :text "gr"))
+      (vrow :desc "реализации интерфейса"
+        (vkey :role "motion" :text "gi"))
+      (vrow :desc "определение типа"
+        (vkey :role "motion" :text "gt"))
+      (vrow :desc "hover-документация"
+        (vkey :role "edit" :text "K"))
+      (vrow :desc "переименовать символ"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "rn")))
+      (vrow :desc "code action: фиксы, рефакторинг"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "ca")))
+      (vrow :desc "форматировать буфер (LSP)"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "cf")))
+      (vrow :desc "след. / пред. диагностика"
+        (vkey :role "motion" :text "]d")
+        (vkey :role "motion" :text "[d"))
+      (vrow :desc "окно с описанием под курсором"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "cd"))))))
+
+(defwidget cmpcard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "complete & format")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "открыть / закрыть меню"
+        (vkey :role "combo" :text "C-Space"))
+      (vrow :desc "следующий / предыдущий вариант"
+        (vkey :role "combo" :text "C-n")
+        (vkey :role "combo" :text "C-p"))
+      (vrow :desc "подтвердить выбор"
+        (vkey :role "combo" :text "C-y"))
+      (vrow :desc "скрыть меню"
+        (vkey :role "combo" :text "C-e"))
+      (vrow :desc "показать сигнатуру функции"
+        (vkey :role "combo" :text "C-k"))
+      (vrow :desc "по placeholder'ам snippet'а"
+        (vkey :role "combo" :text "Tab")
+        (vkey :role "combo" :text "S-Tab"))
+      (vrow :desc "форматировать вручную"
+        (vjoin
+          (vkey :role "leader" :text "leader")
+          (vkey :role "sep"    :text "-")
+          (vkey :role "mode"   :text "cF")))
+      (vrow :desc "автоформат .go при сохранении"
+        (vkey :role "ex" :text ":w"))
+      (vrow :desc "какие форматтеры активны"
+        (vkey :role "ex" :text ":ConformInfo")))))
+
+(defwidget lazycard []
+  (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard"
+    (section-head :title "lazy & health")
+    (box :orientation "v" :space-evenly false :spacing 4 :class "vimcard-body"
+      (vrow :desc "UI менеджера плагинов"
+        (vkey :role "ex" :text ":Lazy"))
+      (vrow :desc "синхронизация"
+        (vkey :role "ex"     :text ":Lazy")
+        (vkey :role "motion" :text "sync"))
+      (vrow :desc "обновить плагины"
+        (vkey :role "ex"     :text ":Lazy")
+        (vkey :role "motion" :text "update"))
+      (vrow :desc "проверить обновления"
+        (vkey :role "ex"     :text ":Lazy")
+        (vkey :role "motion" :text "check"))
+      (vrow :desc "удалить лишние плагины"
+        (vkey :role "ex"     :text ":Lazy")
+        (vkey :role "motion" :text "clean"))
+      (vrow :desc "общая проверка nvim"
+        (vkey :role "ex" :text ":checkhealth"))
+      (vrow :desc "статус LSP-серверов"
+        (vkey :role "ex" :text ":LspInfo"))
+      (vrow :desc "обновить парсеры treesitter"
+        (vkey :role "ex" :text ":TSUpdate"))
+      (vrow :desc "пропущенные сообщения"
+        (vkey :role "ex" :text ":messages")))))
+
+;; --- ячейки сетки --------------------------------------------------------
+
+(defwidget cell []
+  (box :class "cell" :orientation "v" :space-evenly false
+       :hexpand true :vexpand true
+    (children)))
+
+(defwidget gridrow []
+  (box :orientation "h" :space-evenly true :spacing 16
+       :hexpand true :vexpand true
+    (children)))
+
+(defwidget grid []
+  (box :class "dashboard" :orientation "v" :space-evenly false
+       :hexpand true :vexpand true
+    (box :orientation "v" :space-evenly true :spacing 16 :class "grid"
+         :hexpand true :vexpand true
+      (gridrow
+        (cell (vimcard))
+        (cell (bufwincard))
+        (cell (textobjcard)))
+      (gridrow
+        (cell (treecard))
+        (cell (panel))
+        (cell (telescard)))
+      (gridrow
+        (cell (lspcard))
+        (cell (cmpcard))
+        (cell (lazycard))))))
+
+;; --- окно ----------------------------------------------------------------
+;;
+;; Геометрия дефектна: монитор выбран номером, а размер задан в пикселях и не
+;; совпадает с подключённым выходом. Селектор, адаптивный размер и хотплаг
+;; выбирает фича `arch-eww-geometry`.
+
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry :x "0" :y "0"
+                      :width "1680px" :height "1050px"
+                      :anchor "top left")
+  :stacking "bg"
+  :exclusive false
+  :focusable false
+  (grid))

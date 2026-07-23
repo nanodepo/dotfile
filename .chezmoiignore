@@ -1,0 +1,10 @@
+.agents/
+.git/
+.gitignore
+AGENTS.md
+PLAN.md
+README.md
+docs/
+scripts/
+workflow/
+sddm/
