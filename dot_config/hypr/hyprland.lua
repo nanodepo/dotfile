@@ -24,6 +24,18 @@ local clipboardMenu = "uwsm app -- sh -lc 'cliphist list | fuzzel --dmenu | clip
 local annotateShot  = "uwsm app -- sh -lc 'grim -g \"$(slurp)\" - | swappy -f -'"
 
 
+-------------------
+---- AUTOSTART ----
+-------------------
+
+-- Синхронизация GTK/libadwaita с темой Gruvbox для приложений, читающих
+-- настройки через xdg-desktop-portal. settings.ini покрывает GTK3 (Thunar) и
+-- GTK4, а gsettings нужен libadwaita. См. ADR-0012.
+hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Gruvbox-Material-Dark'")
+hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme 'Gruvbox-Material-Dark'")
+hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
+
+
 -----------------------
 ---- LOOK AND FEEL ----
 -----------------------
