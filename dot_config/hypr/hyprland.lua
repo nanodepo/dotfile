@@ -8,7 +8,6 @@
 ------------------
 
 hl.monitor({ output = "eDP-1",    mode = "1920x1200", position = "1920x0", scale = 1 })
--- hl.monitor({ output = "eDP-1", mode = "disable" })
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080", position = "0x0",    scale = 1 })
 
 
@@ -16,42 +15,14 @@ hl.monitor({ output = "HDMI-A-1", mode = "1920x1080", position = "0x0",    scale
 ---- MY PROGRAMS ----
 ---------------------
 
-local terminal    = "foot -c ~/.config/hypr/themes/gruvbox/foot.ini"
-local fileManager = "nemo"
-local menu        = "fuzzel"
-
-
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
-
--- hl.env("XCURSOR_SIZE",    "32")
--- hl.env("HYPRCURSOR_SIZE", "32")
-hl.env("QT_QPA_PLATFORMTHEME",                "qt6ct")
-hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-hl.env("XDG_CURRENT_DESKTOP",                 "Hyprland")
-hl.env("XDG_SESSION_TYPE",                    "wayland")
-hl.env("XDG_SESSION_DESKTOP",                 "Hyprland")
-hl.env("QT_AUTO_SCREEN_SCALE_FACTOR",         "1")
-hl.env("QT_QPA_PLATFORM",                     "wayland")
--- hl.env("QT_QPA_PLATFORMTHEME",                "gtk3")
-
-
--------------------
----- AUTOSTART ----
--------------------
-
-hl.on("hyprland.start", function()
-    hl.exec_cmd("hyprpaper")
-    hl.exec_cmd("mako")
-    hl.exec_cmd("hypridle")
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("eww daemon && eww open dashboard")
-    -- hl.exec_cmd("hyprctl setcursor capitane-cursors-light 32")
-    -- hl.exec_cmd("dbus-update-activation-environment --all")
-    -- hl.exec_cmd("hyprpm reload -n")
-end)
+local terminal      = "uwsm app -- foot.desktop"
+local fileManager   = "uwsm app -- thunar.desktop"
+local launcher      = "uwsm app -- fuzzel"
+local browser       = "uwsm app -- google-chrome.desktop"
+local messenger     = "uwsm app -- org.telegram.desktop.desktop"
+local lockScreen    = "uwsm app -- hyprlock"
+local clipboardMenu = "uwsm app -- sh -lc 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'"
+local annotateShot  = "uwsm app -- sh -lc 'grim -g \"$(slurp)\" - | swappy -f -'"
 
 
 -----------------------
@@ -164,9 +135,6 @@ hl.device({
     sensitivity = -0.5,
 })
 
--- Жесты. Базовая форма (fingers/direction/action) подтверждена документацией;
--- расширенные поля mod/scale перенесены из старого hyprlang-конфига —
--- проверьте, что Hyprland их принимает в вашей версии.
 hl.gesture({ fingers = 3, direction = "vertical",   mod = "SUPER", scale = 1.5, action = "fullscreen" })
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
@@ -178,25 +146,26 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
-hl.bind(mainMod .. " + Space",     hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + D",         hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + Q",         hl.dsp.window.close())
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm stop"))
+hl.bind(mainMod .. " + V",         hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + Space",     hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }))
-hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("~/.config/hypr/themes/gruvbox/waybar-toggle.sh"))
-hl.bind(mainMod .. " + V",         hl.dsp.exec_cmd("cliphist list | fuzzel -d | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | swappy -f -"))
-hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("hyprlock"))
--- hl.bind(mainMod .. " + A", hl.dsp.layout("hyprexpo:expo, toggle"))
+hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("~/.config/waybar/scripts/waybar-toggle.sh"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboardMenu))
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(annotateShot))
+hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd(lockScreen))
 
 hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("phpstorm"))
-hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd("google-chrome-stable"))
-hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd("telegram-desktop"))
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("nemo"))
+hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd(messenger))
+hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(fileManager))
 
-hl.bind(mainMod .. " + Print",         hl.dsp.exec_cmd("hyprshot -m window"))
-hl.bind("Print",                       hl.dsp.exec_cmd("hyprshot -m output"))
-hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("uwsm app -- hyprshot -m window"))
+hl.bind("Print",               hl.dsp.exec_cmd("uwsm app -- hyprshot -m region"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("uwsm app -- hyprshot -m output"))
 
 hl.bind(mainMod .. " + O", hl.dsp.layout("addmaster"))
 hl.bind(mainMod .. " + P", hl.dsp.layout("removemaster"))
@@ -248,12 +217,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "nemo-float",
-    match = { class = "nemo" },
-    float = true,
-})
-
-hl.window_rule({
     name  = "foot",
     match = { class = "foot" },
     float = true,
@@ -272,40 +235,3 @@ hl.window_rule({
     match   = { class = "google-chrome" },
     opacity = "1 override",
 })
-
-hl.window_rule({
-    name    = "steam-opaque",
-    match   = { class = "steam" },
-    opacity = "1 override",
-})
-
--- Альтернативные правила opacity-override (были закомментированы в .conf):
--- hl.window_rule({ name = "pip-opaque",     match = { title = "Picture in picture" },    opacity = "1 override" })
--- hl.window_rule({ name = "tg-opaque",      match = { class = "org.telegram.desktop" }, opacity = "1 override" })
--- hl.window_rule({ name = "gimp-opaque",    match = { class = "gimp" },                  opacity = "1 override" })
--- hl.window_rule({ name = "blender-opaque", match = { class = "blender" },               opacity = "1 override" })
-
--- PhpStorm-правила (отключены в исходном .conf, оставлены здесь для справки):
--- hl.window_rule({
---     name  = "PhpStorm-main",
---     match = { class = "^jetbrains-.*$" },
---     float = false,
---     -- center = true,
---     -- opacity = "1 override",
--- })
---
--- hl.window_rule({
---     name             = "PhpStorm-popups",
---     match            = { class = "^jetbrains-.*$", modal = true },
---     float            = true,
---     no_initial_focus = true,
---     suppress_event   = "activatefocus",
--- })
---
--- hl.window_rule({
---     name             = "PhpStorm-tooltips",
---     match            = { class = "^jetbrains-.*$", title = ".*" },
---     float            = true,
---     no_initial_focus = true,
---     suppress_event   = "activatefocus",
--- })

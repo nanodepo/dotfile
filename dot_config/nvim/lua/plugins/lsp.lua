@@ -75,72 +75,78 @@ return {
         -- ------------------------------------------------------------------
 
         -- gopls — Go language server.
-        -- Полный список настроек: https://github.com/golang/tools/blob/master/gopls/doc/settings.md
-        vim.lsp.config("gopls", {
-            on_attach = on_attach,
-            capabilities = capabilities,
-            settings = {
-                gopls = {
-                    -- Дополнительные анализаторы — gopls сам подсветит мелкие проблемы.
-                    analyses = {
-                        unusedparams = true,    -- неиспользуемые параметры функций
-                        shadow = true,          -- затенение переменных
-                        unusedwrite = true,     -- запись в переменную, которая не читается
-                        useany = true,          -- предпочитать any вместо interface{}
+        if vim.fn.executable("gopls") == 1 then
+            vim.lsp.config("gopls", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+                settings = {
+                    gopls = {
+                        analyses = {
+                            unusedparams = true,
+                            shadow = true,
+                            unusedwrite = true,
+                            useany = true,
+                        },
+                        staticcheck = true,
+                        gofumpt = true,
+                        hints = {
+                            assignVariableTypes = true,
+                            compositeLiteralFields = true,
+                            compositeLiteralTypes = true,
+                            constantValues = true,
+                            functionTypeParameters = true,
+                            parameterNames = true,
+                            rangeVariableTypes = true,
+                        },
+                        completeUnimported = true,
+                        usePlaceholders = true,
                     },
-                    staticcheck = true,         -- встроенный staticcheck-анализ
-                    gofumpt = true,             -- использовать gofumpt-стиль внутри gopls
-                    hints = {
-                        -- inlay hints — подсказки имён параметров, типов, прямо в коде
-                        assignVariableTypes = true,
-                        compositeLiteralFields = true,
-                        compositeLiteralTypes = true,
-                        constantValues = true,
-                        functionTypeParameters = true,
-                        parameterNames = true,
-                        rangeVariableTypes = true,
-                    },
-                    -- Если будете использовать build-теги (например, //go:build integration) —
-                    -- добавьте сюда: buildFlags = { "-tags=integration" }.
-                    completeUnimported = true,  -- автодополнение из пакетов, ещё не импортированных
-                    usePlaceholders = true,     -- placeholder'ы для аргументов функции при автодополнении
                 },
-            },
-        })
-        vim.lsp.enable("gopls")
+            })
+            vim.lsp.enable("gopls")
+        end
 
         -- pyright — Python language server
-        vim.lsp.config("pyright", {
-            on_attach = on_attach,
-            capabilities = capabilities,
-        })
-        vim.lsp.enable("pyright")
+        if vim.fn.executable("pyright") == 1 then
+            vim.lsp.config("pyright", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("pyright")
+        end
 
         -- ts_ls — JS/TS language server
-        vim.lsp.config("ts_ls", {
-            on_attach = on_attach,
-            capabilities = capabilities,
-        })
-        vim.lsp.enable("ts_ls")
+        if vim.fn.executable("typescript-language-server") == 1 or vim.fn.executable("vtsls") == 1 then
+            vim.lsp.config("ts_ls", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("ts_ls")
+        end
 
         -- rust_analyzer — Rust language server
-        vim.lsp.config("rust_analyzer", {
-            on_attach = on_attach,
-            capabilities = capabilities,
-            settings = {
-                ["rust-analyzer"] = {
-                    checkOnSave = { command = "clippy" },
+        if vim.fn.executable("rust-analyzer") == 1 then
+            vim.lsp.config("rust_analyzer", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+                settings = {
+                    ["rust-analyzer"] = {
+                        checkOnSave = { command = "clippy" },
+                    },
                 },
-            },
-        })
-        vim.lsp.enable("rust_analyzer")
+            })
+            vim.lsp.enable("rust_analyzer")
+        end
 
-        -- intelephense — PHP language server
-        vim.lsp.config("intelephense", {
-            on_attach = on_attach,
-            capabilities = capabilities,
-        })
-        vim.lsp.enable("intelephense")
+        -- phpactor — PHP language server (ADR 0028)
+        if vim.fn.executable("phpactor") == 1 then
+            vim.lsp.config("phpactor", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("phpactor")
+        end
+
 
         -- Включаем inlay hints по умолчанию (nvim 0.10+).
         -- Если в коде стало визуально шумно — отключите тут или переключайте по горячей клавише.

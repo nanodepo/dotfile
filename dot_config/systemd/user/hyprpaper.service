@@ -1,15 +1,14 @@
 [Unit]
 Description=Демон обоев hyprpaper
 Documentation=https://wiki.hypr.land/Hypr-Ecosystem/hyprpaper/
-# Обои живут ровно столько, сколько графическая сессия, и поднимаются вместе с
-# ней: без них видно заглушку Hyprland.
 PartOf=graphical-session.target
 After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
 ExecStart=/usr/bin/hyprpaper
-Slice=session.slice
+Slice=session-graphical.slice
 Restart=on-failure
 RestartSec=1
 

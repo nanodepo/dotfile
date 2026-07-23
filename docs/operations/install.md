@@ -1,64 +1,54 @@
 # Установка рабочей станции
 
-Установка превращает чистую Arch Linux в готовую рабочую станцию последовательным запуском Bash-скриптов и применением dotfiles через **Chezmoi**.
+Установка превращает чистую Arch Linux в готовую рабочую станцию с помощью единой утилиты **`./scripts/workstation`** и применения dotfiles через **Chezmoi**.
 
 ## Операционный процесс
 
-Каждый шаг установки выполняется идемпотентно с предварительным подтверждением пользователя:
+Каждый шаг развёртывания выполняется идемпотентно с предварительным подтверждением пользователя:
 
-1. **Discover & Plan:** Агент или пользователь проверяют требования и скрипты фазы.
-2. **Confirm:** Пользователь дает подтверждение на изменение системы и запуск установки.
-3. **Apply:** Запускается соответствующий скрипт фазы и Chezmoi.
-4. **Verify:** Выполняется проверка работоспособности установленных сервисов и программ.
+1. **Discover & Plan:** Просмотр планируемых изменений (`./scripts/workstation plan [dev]`).
+2. **Confirm:** Пользователь даёт подтверждение на выполнение установки.
+3. **Apply:** Запускается применение конфигураций, установка официальных и AUR-пакетов, а также системных post-install действий (`./scripts/workstation apply [dev]`).
+4. **Verify:** Выполняется комплексная диагностика рабочей станции (`./scripts/workstation doctor`).
 
-## Этапы установки
+## Этапы установки через workstation CLI
 
-### 1. Подготовка (Bootstrap)
-Подготовка Arch Linux (настройка pacman, установка AUR helper `yay`/`paru`, создание директорий):
+### 1. Подготовка и клонирование
+На чистой Arch Linux установите `git` и `chezmoi`, затем инициализируйте репозиторий:
 ```bash
-./scripts/bootstrap.sh
+sudo pacman -S --needed git chezmoi
+chezmoi init https://github.com/<username>/dotfiles.git
+cd ~/.local/share/chezmoi
 ```
 
-### 2. Инициализация Chezmoi
-Инициализация хранилища dotfiles:
+### 2. Оценка плана изменений
 ```bash
-./scripts/init-chezmoi.sh
-./scripts/apply.sh
+./scripts/workstation plan      # Базовый состав системы (Hyprland, SDDM, Waybar, CLI/GUI)
+./scripts/workstation plan dev  # Базовый состав + среды разработки
 ```
 
-### 3. Сессия Hyprland и Wayland (Фаза 3)
-Установка композитора Hyprland, UWSM, Polkit, XDG Desktop Portals, терминала Foot и Fish shell:
+### 3. Автоматическое развёртывание
 ```bash
-./scripts/install-phase3.sh
+./scripts/workstation apply     # Базовый бандл
+./scripts/workstation apply dev # (Опционально) Инструменты разработки (Docker, Node, Python, Rust, Go)
 ```
 
-### 4. Desktop Shell и оформление (Фаза 4)
-Установка Waybar, Mako, Fuzzel, Hyprpaper, Hyprlock, Hypridle, темы Gruvbox, утилит скриншотов и буфера обмена:
-```bash
-./scripts/install-phase4.sh
-```
+В ходе выполнения `apply`:
+- Устанавливаются официальные пакеты (включая `sddm`, `qt6-svg`, `qt6-declarative`).
+- Устанавливаются AUR-пакеты (`google-chrome`, `eww`).
+- Автоматически настраивается **SDDM** с темой `gruvbox-sddm` (вызовом `sudo ./scripts/setup-sddm.sh`).
+- Разворачиваются dot-файлы Chezmoi и включаются необходимые systemd-сервисы.
 
-### 5. Workbench и CLI (Фаза 5)
-Установка шрифта JetBrainsMono Nerd Font, Neovim, Git и CLI утилит (`ripgrep`, `fd`, `fzf`, `jq`):
+### 4. Проверка состояния рабочей станции
 ```bash
-./scripts/install-phase5.sh
+./scripts/workstation doctor
 ```
-
-### 6. GUI приложения (Фаза 6)
-Установка Google Chrome, Telegram Desktop, Thunar, File Roller и настроек MIME-ассоциаций:
-```bash
-./scripts/install-phase6.sh
-```
-
-### 7. Среды разработки (Фаза 7)
-Установка Docker, Python (uv), Node.js, Go, Rust, PHP:
-```bash
-./scripts/install-dev-tools.sh
-```
+Инструмент проводит автоматические проверки корректности установки, включая статус дисплейного менеджера SDDM, наличие темы `gruvbox-sddm`, конфигурацию `/etc/sddm.conf.d/theme.conf` и статус сервиса `sddm.service`.
 
 ## Безопасность и проверка
 
 - Все установки пакетов производятся через штатные пакетные менеджеры `pacman` и `yay`/`paru`.
 - Скрипты идемпотентны — безопасны при повторном запуске.
-- Проверка синтаксиса скриптов выполняется через `bash -n scripts/*.sh`.
+- Проверка синтаксиса скриптов выполняется через `bash -n scripts/workstation`.
+
 

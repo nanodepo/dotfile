@@ -1,6 +1,6 @@
 #!/bin/bash
-# Переключатель панели по биндy SUPER+W. Панель — systemd user unit, поэтому
-# скрипт не ищет процесс и никого не убивает: состоянием владеет systemd.
+# Переключает waybar.service по бинду SUPER+W; lifecycle панели управляет
+# systemd.
 
 set -euo pipefail
 

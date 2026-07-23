@@ -1,18 +1,17 @@
 [Unit]
 Description=Панель waybar
 Documentation=man:waybar(5)
-# Панель живёт ровно столько, сколько графическая сессия, но сама её не
-# требует: запускает её человек биндом, а не target.
 PartOf=graphical-session.target
 After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
 ExecStart=/usr/bin/waybar
-# Панель перечитывает конфиг по SIGUSR2 — перезапуск для смены темы не нужен.
 ExecReload=/usr/bin/kill -SIGUSR2 $MAINPID
+Slice=session-graphical.slice
 Restart=on-failure
 RestartSec=1
 
-# Секции [Install] нет намеренно: `systemctl --user enable` для этого юнита
-# невозможен, и панель не может попасть в автозапуск незаметно.
+[Install]
+WantedBy=graphical-session.target

@@ -30,12 +30,20 @@ return {
         -- Карта filetype -> список форматтеров. Несколько в массиве запускаются ПОСЛЕДОВАТЕЛЬНО.
         formatters_by_ft = {
             go = { "goimports", "gofumpt" },
-            lua = { "stylua" },          -- если поставите stylua — будет форматировать lua-конфиг
-            python = { "isort", "black" },
+            lua = { "stylua" },
+            python = { "ruff_fix", "ruff_format" },
             javascript = { "prettier" },
             typescript = { "prettier" },
             rust = { "rustfmt" },
-            -- Добавляйте сюда новые языки по мере надобности.
+            php = { "php_cs_fixer" },
+        },
+        formatters = {
+            prettier = {
+                require_cwd = true,
+            },
+            php_cs_fixer = {
+                require_cwd = true,
+            },
         },
         -- Автоформат при сохранении — главная фишка.
         format_on_save = {
@@ -46,3 +54,4 @@ return {
         notify_on_error = true,
     },
 }
+

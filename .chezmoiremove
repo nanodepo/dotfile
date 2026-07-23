@@ -1,5 +1,17 @@
-.config/btop/module.toml
-.config/eww/module.toml
-.config/git/module.toml
-.config/gtk/module.toml
-.config/nvim/module.toml
+# Файлы, которые chezmoi должен удалить из целевого состояния.
+# Каждый apply приводит эти пути в соответствие с текущим source layout.
+
+# Миграция уведомлений: Dunst → mako
+.config/dunst
+.config/systemd/user/dunst.service
+
+# Миграция launcher: Wofi → fuzzel
+.config/wofi
+
+# Устаревшая "модульная" раскладка: module.toml и per-app каталоги units/.
+# Systemd user units теперь живут в .config/systemd/user/.
+.config/*/module.toml
+.config/*/units
+
+# Старый раздельный UWSM env (заменён единым .config/uwsm/env).
+.config/uwsm/env-hyprland

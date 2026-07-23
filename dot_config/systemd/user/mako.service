@@ -1,0 +1,16 @@
+[Unit]
+Description=Демон уведомлений mako
+Documentation=man:mako(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.Notifications
+ExecStart=/usr/bin/mako
+ExecReload=/usr/bin/makoctl reload
+Slice=session-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

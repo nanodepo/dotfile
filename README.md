@@ -1,47 +1,70 @@
 # dotfiles
 
-Документация и конфигурация для персональной рабочей станции на Arch Linux и Hyprland. Управление конфигурациями выполняется через **Chezmoi**, а автоматизация установки и обслуживания — через Bash-скрипты.
+Документация и конфигурация для персональной рабочей станции на Arch Linux и Hyprland. Управление конфигурациями выполняется через **Chezmoi**, а автоматизация установки и обслуживания — через утилиту `./scripts/workstation`.
 
 ## Структура репозитория
 
 ```text
 dot_config/    конфигурации для Chezmoi (разворачиваются в ~/.config)
-scripts/       Bash-скрипты установки, обновления и развёртывания по фазам
+scripts/       Bash-скрипты установки, обновления и утилита workstation
+sddm/          тема SDDM Gruvbox и графические ресурсы дисплейного менеджера
 docs/          документация, инструкции по эксплуатации и архитектурные решения (ADR)
 AGENTS.md      протокол работы и правила AI-агента
 PLAN.md        план настройки рабочей станции и статус фаз
 ```
 
-## Развёртывание и использование
+## Установка на новом устройстве
 
-1. **Подготовка системы:**
+Пошаговое развёртывание системы на чистую Arch Linux:
+
+1. **Подготовка окружения:**
    ```bash
-   ./scripts/bootstrap.sh
+   sudo pacman -S --needed git chezmoi
    ```
 
-2. **Инициализация Chezmoi:**
+2. **Клонирование репозитория:**
    ```bash
-   ./scripts/init-chezmoi.sh
+   chezmoi init https://github.com/<username>/dotfiles.git
+   cd ~/.local/share/chezmoi
+   ```
+   *(Или обычный `git clone <url-репозитория> dotfiles && cd dotfiles`)*
+
+3. **Предпросмотр изменений (опционально):**
+   ```bash
+   ./scripts/workstation plan      # Базовая система (пакеты, post-install, SDDM tema, Chezmoi)
+   ./scripts/workstation plan dev  # База + среды разработки
    ```
 
-3. **Применение конфигурации dotfiles:**
+4. **Развёртывание системы:**
    ```bash
-   ./scripts/apply.sh
-   # или непосредственно chezmoi apply
+   ./scripts/workstation apply     # Базовая система (Hyprland, Waybar, SDDM Gruvbox, CLI/GUI)
+   ./scripts/workstation apply dev # (Опционально) Среды разработки (Docker, Node, Python, Rust, Go)
+   ```
+   *Во время выполнения `apply` автоматически устанавливаются пакеты SDDM (`sddm`, `qt6-svg`, `qt6-declarative`), настраивается тема `gruvbox-sddm` и включается `sddm.service`.*
+
+5. **Диагностика состояния:**
+   ```bash
+   ./scripts/workstation doctor
    ```
 
-4. **Установка компонентов по фазам:**
+6. **Перезагрузка:**
    ```bash
-   ./scripts/install-phase3.sh    # Сессия Hyprland, Foot, Fish, Polkit
-   ./scripts/install-phase4.sh    # Desktop Shell (Waybar, Mako, Fuzzel, Hyprpaper, Hyprlock, Hypridle)
-   ./scripts/install-phase5.sh    # CLI утилиты, шрифты, Neovim
-   ./scripts/install-phase6.sh    # GUI приложения (Google Chrome, Telegram, Thunar, File Roller)
-   ./scripts/install-dev-tools.sh # Среды разработки (Docker, Python, Node.js, Go, Rust, PHP)
+   sudo reboot
    ```
+
+## Команды управления (`workstation`)
+
+Утилита `./scripts/workstation` предоставляет единый CLI для управления системой:
+
+- `workstation plan [dev]` — показать планируемые изменения без их применения
+- `workstation apply [dev]` — применить конфигурацию, установить пакеты и настроить SDDM
+- `workstation update` — выполнить поэтапное обновление системы
+- `workstation doctor` — запустить полную диагностику рабочей станции (включая статус SDDM)
 
 ## Безопасность и автоматизация
 
-- **Идемпотентность:** скрипты в `scripts/` безопасны для повторного запуска.
-- **Контроль изменений:** любые действия над живой системой вызывают подтверждение пользователя.
-- **Управление пакетами:** обновление пакетов выполняется скриптом `./scripts/update-packages.sh`.
+- **Идемпотентность:** скрипты и утилиты безопасны для повторного запуска.
+- **Контроль изменений:** любые действия над живой системой запрашивают подтверждение пользователя.
+
+
 

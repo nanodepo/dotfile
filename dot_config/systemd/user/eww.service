@@ -1,18 +1,14 @@
 [Unit]
 Description=Дашборд eww
 Documentation=https://elkowar.github.io/eww/
-# Оверлей живёт ровно столько, сколько графическая сессия, и поднимается вместе
-# с ней: автозапуска из конфига Hyprland у дашборда нет.
 PartOf=graphical-session.target
 After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
-# Один процесс вместо пары «демон плюс клиент»: `--no-daemonize` держит демон на
-# переднем плане, а `open dashboard` открывает окно при его старте. Отдельного
-# `ExecStartPost` нет — он гонялся бы с готовностью сокета демона.
 ExecStart=/usr/bin/eww --no-daemonize open dashboard
-Slice=session.slice
+Slice=session-graphical.slice
 Restart=on-failure
 RestartSec=1
 

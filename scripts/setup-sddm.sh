@@ -46,14 +46,21 @@ cat > "$SDDM_CONF_DIR/theme.conf" << EOF
 # Конфигурация темы SDDM — сгенерировано setup-sddm.sh
 [Theme]
 Current=$THEME_NAME
-CursorTheme=Bibata-Modern-Classic
+CursorTheme=Adwaita
 CursorSize=24
 EOF
 echo "    Конфигурация записана в $SDDM_CONF_DIR/theme.conf"
 
 # --- 4. Включение systemd-сервиса ---
 echo "==> Включение сервиса sddm.service..."
-systemctl enable sddm.service 2>/dev/null && echo "    Сервис включён." || echo "    Сервис уже включён."
+if systemctl is-enabled --quiet sddm.service; then
+    echo "    Сервис уже включён."
+elif systemctl enable sddm.service; then
+    echo "    Сервис включён."
+else
+    echo "Ошибка: не удалось включить sddm.service." >&2
+    exit 1
+fi
 
 # --- Готово ---
 echo ""
