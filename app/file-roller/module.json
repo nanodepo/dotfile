@@ -1,0 +1,16 @@
+{
+  "name": "file-roller",
+  "description": "GNOME архивный менеджер с поддержкой форматов 7z, rar, zip",
+  "packages": {
+    "official": [
+      "file-roller",
+      "7zip",
+      "unrar",
+      "unzip",
+      "zip"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

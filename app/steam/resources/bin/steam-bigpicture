@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# steam-bigpicture — интерфейс Big Picture в собственном слое gamescope.
+#
+# Файл разворачивается модулем steam модульной dotfiles-системы.
+#
+# Приближение к Game Mode SteamOS в рамках обычной сессии Hyprland: клиент
+# Steam занимает отдельный композитор целиком, управляется геймпадом, а игры
+# открываются слоями внутри него. Отличие от SteamOS в том, что композитор
+# вложен в сессию рабочего стола, а не заменяет её.
+#
+# Интерфейс рисуется в разрешении монитора: понижать его смысла нет, а игре
+# понижение задаётся в её параметрах запуска через gamescope-run.
+
+command -v gamescope >/dev/null || {
+    echo "steam-bigpicture: gamescope не установлен" >&2
+    exit 1
+}
+command -v steam >/dev/null || {
+    echo "steam-bigpicture: steam не установлен" >&2
+    exit 1
+}
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/gamescope-run.conf"
+# shellcheck disable=SC1090  # Путь известен только в рантайме.
+[[ -r "$config" ]] && source "$config"
+
+hud="${GS_HUD:-1}"
+vrr="${GS_VRR:-0}"
+filter="${GS_FILTER:-fsr}"
+sharpness="${GS_SHARPNESS:-5}"
+
+out_width="${GS_OUT_WIDTH:-}"
+out_height="${GS_OUT_HEIGHT:-}"
+refresh="${GS_REFRESH:-}"
+
+if [[ -z "$out_width" || -z "$out_height" || -z "$refresh" ]] &&
+    command -v hyprctl >/dev/null && command -v jq >/dev/null; then
+    monitor="$(hyprctl monitors -j 2>/dev/null |
+        jq -r 'map(select(.focused)) | first |
+               select(. != null) |
+               "\((.width / .scale) | floor) \((.height / .scale) | floor) \(.refreshRate | round)"' ||
+        true)"
+    if [[ -n "$monitor" ]]; then
+        read -r detected_width detected_height detected_refresh <<<"$monitor"
+        out_width="${out_width:-$detected_width}"
+        out_height="${out_height:-$detected_height}"
+        refresh="${refresh:-$detected_refresh}"
+    fi
+fi
+
+out_width="${out_width:-1920}"
+out_height="${out_height:-1080}"
+refresh="${refresh:-60}"
+
+gamescope_args=(
+    -W "$out_width" -H "$out_height"
+    -w "$out_width" -h "$out_height"
+    -r "$refresh"
+    -F "$filter"
+    --fsr-sharpness "$sharpness"
+    --fullscreen
+    --steam
+    # Курсор остаётся в слое композитора: без захвата он уходит на соседние
+    # окна Hyprland, и прицел в игре сбивается о край экрана.
+    --force-grab-cursor
+)
+
+if [[ "$hud" == "1" ]] && command -v mangoapp >/dev/null; then
+    gamescope_args+=(--mangoapp)
+fi
+
+[[ "$vrr" == "1" ]] && gamescope_args+=(--adaptive-sync)
+
+if [[ -r /dev/ntsync ]]; then
+    export PROTON_USE_NTSYNC=1
+fi
+
+exec gamescope "${gamescope_args[@]}" -- steam -gamepadui

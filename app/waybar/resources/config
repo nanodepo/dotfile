@@ -1,0 +1,101 @@
+{
+  // Панель — dock на верхнем слое, высота 24. Слева воркспейсы, справа
+  // состояние системы: батарея, звук, раскладка, часы.
+  "layer": "top",
+  "height": 24,
+  "mode": "dock",
+  "margin": "4 2 4 2",
+
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+
+  "modules-center": [
+    "clock"
+  ],
+
+  "modules-right": [
+    "battery",
+    "network",
+    "pulseaudio",
+    "hyprland/language",
+    "custom/power"
+  ],
+
+  // Индикатор воркспейса — глиф; активность передаётся цветом, а не подложкой.
+  "hyprland/workspaces": {
+    "format": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\" size=\"83%\"></span>"
+  },
+
+  // Трей отображается только при добавлении "tray" в modules-right.
+  "tray": {
+    "spacing": 8
+  },
+
+  // Иконки набраны Font Awesome 7 Free Solid и выровнены до оптической
+  // высоты 10 px. Компенсирующие пробелы оставляют 4 px до подписи.
+  "custom/power": {
+    "format": " <span font_family=\"Font Awesome 7 Free\" font_weight=\"900\" size=\"100%\"></span>  ",
+    "on-click": "uwsm app -- ~/.config/menu/power.sh",
+    "tooltip": false
+  },
+
+  // Числовое значение выводится всегда: цвет остаётся вторым носителем смысла.
+  // Пороги совпадают со шкалой серьёзности в style.css.
+  "battery": {
+    "format": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\" size=\"125%\">{icon}</span>  {capacity}%",
+    "tooltip-format": "{timeTo} | {power}w",
+    "format-icons": [ "", "", "", "", "" ],
+
+    "states": {
+      "critical": 10,
+      "warning": 25,
+      "low": 50,
+      "full": 100
+    }
+  },
+
+  "network": {
+    "format-wifi": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>  {essid}",
+		"format-ethernet": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>  {ipaddr}",
+    "format-disconnected": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>",
+    "tooltip-format": "{ifname} via {gwaddr}",
+    "on-click": "uwsm app -- ~/.config/menu/wifi.sh"
+  },
+
+  // Громкость меняется колесом.
+  "pulseaudio": {
+    "scroll-step": 5,
+    "format": "{icon}{volume}%",
+    "format-muted": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>",
+    "on-click": "pavucontrol",
+
+    "format-icons": {
+      "default": [
+        "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>  ",
+        "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>  ",
+        "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\"></span>  "
+      ]
+    },
+
+    "tooltip": false
+  },
+
+  // Текущая раскладка видна текстом, а не флагом; нажатие меняет вторую пару.
+  "hyprland/language": {
+    "format": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\" size=\"125%\"></span>  {}",
+    "format-en": "US",
+    "format-ru": "RU",
+    "on-click": "hyprctl keyword input:kb_layout us,ru"
+  },
+
+  "clock": {
+    "locale": "en_US.UTF-8",
+    "timezone": "Europe/Kyiv",
+    "format": "<span font_family=\"Font Awesome 7 Free\" font_weight=\"900\" size=\"100%\"></span>  {:%H:%M}",
+    "on-click": "eww open --toggle calendar",
+
+    "tooltip": true,
+    "tooltip-format": "{:%e %B, %A}"
+  }
+}

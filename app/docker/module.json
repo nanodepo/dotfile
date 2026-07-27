@@ -1,0 +1,11 @@
+{
+  "name": "docker",
+  "description": "Система контейнеризации: демон, CLI и плагины (compose, buildx).",
+  "packages": {
+    "official": ["docker", "docker-compose", "docker-buildx"],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": ["docker.service", "docker.socket"]
+}

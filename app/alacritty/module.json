@@ -1,0 +1,17 @@
+{
+  "name": "alacritty",
+  "description": "Alacritty — минималистичный эмулятор терминала с GPU-рендером и нативным Wayland-бэкендом.",
+  "packages": {
+    "official": [
+      "alacritty"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/alacritty.toml.in",
+      "dest": "alacritty/alacritty.toml"
+    }
+  ],
+  "units": []
+}

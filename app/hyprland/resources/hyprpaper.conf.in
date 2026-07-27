@@ -1,0 +1,23 @@
+# Обои сессии. Демон поднимается юнитом hyprpaper.service, а не автозапуском
+# конфига Hyprland.
+#
+# ВНИМАНИЕ: Автоматическая генерация обоев временно отключена.
+# Использование прямых путей к обоям темы gruvbox из папки wallpapers/.
+
+splash = false
+
+# Если переменные settings_internalOutput или settings_externalOutput
+# установлены, обои назначаются на них.
+# Последнее правило без указания монитора покрывает выход, не названный явно.
+${settings_internalOutput:+wallpaper {
+    monitor = $settings_internalOutput
+    path = $HOME/projects/dotfiles/wallpapers/gruvbox-mediumLight.jpg
+\}}
+${settings_externalOutput:+wallpaper {
+    monitor = $settings_externalOutput
+    path = $HOME/projects/dotfiles/wallpapers/gruvbox-mediumDark.png
+\}}
+wallpaper {
+    monitor = *
+    path = $HOME/projects/dotfiles/wallpapers/gruvbox-softLight.png
+}

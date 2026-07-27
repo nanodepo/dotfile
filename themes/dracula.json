@@ -1,0 +1,102 @@
+{
+  "palette": {
+    "functional_red": "de5735",
+    "functional_orange": "a39514",
+    "functional_green": "089108",
+    "functional_cyan": "0081d6",
+    "functional_purple": "815cd6"
+  },
+  "roles": {
+    "bgDeep": "background",
+    "bgBase": "background",
+    "bgRaised": "bg_light",
+    "bgHigh": "draculaSelection",
+    "fgDim": "comment",
+    "fgSoft": "comment",
+    "fgMuted": "foreground",
+    "fgBase": "foreground",
+    "red": "draculaRed",
+    "green": "draculaGreen",
+    "yellow": "draculaYellow",
+    "blue": "draculaPurple",
+    "magenta": "draculaPink",
+    "cyan": "draculaCyan",
+    "orange": "draculaOrange",
+    "redBright": "draculaBrightRed",
+    "greenBright": "draculaBrightGreen",
+    "yellowBright": "draculaBrightYellow",
+    "blueBright": "draculaBrightPurple",
+    "magentaBright": "draculaBrightPink",
+    "cyanBright": "draculaBrightCyan",
+    "accent": "blue",
+    "accentAlt": "magenta",
+    "error": "red",
+    "warning": "yellow",
+    "ok": "green",
+    "hint": "cyan",
+    "attention": "orange"
+  },
+  "modes": {
+    "dark": {
+      "polarity": "dark",
+      "roles": {
+        "bgDeep": "bg_dark"
+      },
+      "palette": {
+        "background": "282a36",
+        "bg_darker": "191a21",
+        "bg_dark": "21222c",
+        "bg_light": "343746",
+        "bg_lighter": "424450",
+        "bg_floating": "343746",
+        "current_line": "6272a4",
+        "draculaSelection": "44475a",
+        "foreground": "f8f8f2",
+        "comment": "6272a4",
+        "draculaRed": "ff5555",
+        "draculaOrange": "ffb86c",
+        "draculaYellow": "f1fa8c",
+        "draculaGreen": "50fa7b",
+        "draculaCyan": "8be9fd",
+        "draculaPurple": "bd93f9",
+        "draculaPink": "ff79c6",
+        "draculaBrightRed": "ff6e6e",
+        "draculaBrightGreen": "69ff94",
+        "draculaBrightYellow": "ffffa5",
+        "draculaBrightCyan": "a4ffff",
+        "draculaBrightPurple": "d6acff",
+        "draculaBrightPink": "ff92df",
+        "draculaBrightWhite": "ffffff"
+      }
+    },
+    "light": {
+      "polarity": "light",
+      "palette": {
+        "background": "fffbeb",
+        "bg_darker": "bcbab3",
+        "bg_dark": "ceccc0",
+        "bg_light": "dedccf",
+        "bg_lighter": "ece9df",
+        "bg_floating": "efeddc",
+        "current_line": "6c664b",
+        "draculaSelection": "cfcfde",
+        "foreground": "1f1f1f",
+        "comment": "6c664b",
+        "draculaRed": "cb3a2a",
+        "draculaOrange": "a34d14",
+        "draculaYellow": "846e15",
+        "draculaGreen": "14710a",
+        "draculaCyan": "036a96",
+        "draculaPurple": "644ac9",
+        "draculaPink": "a3144d",
+        "draculaBrightRed": "d74c3d",
+        "draculaBrightGreen": "198d0c",
+        "draculaBrightYellow": "9e841a",
+        "draculaBrightCyan": "047fb4",
+        "draculaBrightPurple": "7862d0",
+        "draculaBrightPink": "bf185a",
+        "draculaBrightWhite": "2c2b31"
+      }
+    }
+  }
+}

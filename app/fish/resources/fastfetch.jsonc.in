@@ -1,0 +1,78 @@
+// Приветствие оболочки. Файл рендерится модулем fish из
+// resources/fastfetch.jsonc.in — правки вносятся там.
+//
+// Состав подобран под самое узкое окно терминала (76×24): кадр занимает
+// 20 строк и не выходит за 60 колонок, поэтому промпт остаётся на экране
+// и при половинном тайле, и в плавающем окне.
+{
+  "logo": {
+    "source": "arch_small",
+    "color": { "1": "$(color_hash accent)" },
+    "padding": { "top": 1, "left": 2, "right": 3 }
+  },
+
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "$(color_hash accent)",
+      "title": "$(color_hash fgBase)"
+    }
+  },
+
+  // Ключи — иконки Nerd Font: подпись словом отнимала бы половину строки.
+  "modules": [
+    { "type": "title", "format": "{user-name}@{host-name}" },
+    { "type": "custom", "format": "────────────────────────────────────" },
+
+    { "type": "os", "key": " ", "format": "{pretty-name}" },
+    { "type": "kernel", "key": " ", "format": "{release}" },
+    { "type": "uptime", "key": " " },
+    { "type": "packages", "key": "󰏖 ", "format": "{pacman}" },
+    { "type": "wm", "key": " ", "format": "{pretty-name}" },
+    { "type": "shell", "key": " ", "format": "{pretty-name} {version}" },
+
+    "break",
+
+    { "type": "cpu", "key": " ", "format": "{name} ({cores-logical})" },
+    { "type": "gpu", "key": "󰢮 ", "format": "{name}" },
+    { "type": "memory", "key": " " },
+    {
+      "type": "disk",
+      "key": "󰋊 ",
+      "folders": "/",
+      "format": "{size-used} / {size-total} ({size-percentage})"
+    },
+
+    "break",
+
+    // Лимиты подписок CLI-агентов: пятичасовое и недельное окно на каждого.
+    // Строку рисует скрипт — он же держит кэш, поэтому сеть в приветствие не
+    // попадает. Шесть индексов палитры задают цвет точек по остатку (запас,
+    // предупреждение, исчерпание), самого пакмана, приглушённой дорожки без
+    // значения и знака отказа источника.
+    {
+      "type": "command",
+      "key": "󰧑 5h",
+      "text": "~/.config/fastfetch/scripts/claude-limits.sh session --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
+    },
+    {
+      "type": "command",
+      "key": "󰧑 7d",
+      "text": "~/.config/fastfetch/scripts/claude-limits.sh weekly --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
+    },
+    {
+      "type": "command",
+      "key": "󰅴 5h",
+      "text": "~/.config/fastfetch/scripts/codex-limits.sh session --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
+    },
+    {
+      "type": "command",
+      "key": "󰅴 7d",
+      "text": "~/.config/fastfetch/scripts/codex-limits.sh weekly --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
+    },
+
+    "break",
+
+    { "type": "colors", "symbol": "circle" }
+  ]
+}

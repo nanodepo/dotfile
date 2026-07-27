@@ -1,0 +1,12 @@
+{
+  "name": "rust",
+  "description": "Инструментарий Rust (rustup) и настройка окружения",
+  "packages": {
+    "official": [
+      "rustup"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

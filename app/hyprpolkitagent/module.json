@@ -1,0 +1,14 @@
+{
+  "name": "hyprpolkitagent",
+  "description": "Simple polkit authentication agent for Hyprland.",
+  "packages": {
+    "official": [
+      "hyprpolkitagent"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [
+    "hyprpolkitagent.service"
+  ]
+}

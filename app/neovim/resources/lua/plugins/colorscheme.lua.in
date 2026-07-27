@@ -1,0 +1,66 @@
+-- ============================================================================
+-- colorscheme.lua.in — цветовая схема Neovim, выбираемая по настройкам системы.
+-- ============================================================================
+
+local theme = "${settings_theme}"
+local polarity = "${theme_polarity}"
+
+local plugins = {}
+
+if theme == "gruvbox" then
+    table.insert(plugins, {
+        "ellisonleao/gruvbox.nvim",
+        priority = 1000,
+        lazy = false,
+        opts = {
+            contrast = "medium",
+            transparent_mode = false,
+        },
+        config = function(_, opts)
+            vim.opt.background = polarity
+            require("gruvbox").setup(opts)
+            vim.cmd.colorscheme("gruvbox")
+        end,
+    })
+elseif theme == "solarized" then
+    table.insert(plugins, {
+        "maxmx03/solarized.nvim",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            vim.opt.background = polarity
+            vim.cmd.colorscheme("solarized")
+        end,
+    })
+elseif theme == "dracula" then
+    table.insert(plugins, {
+        "Mofiqul/dracula.nvim",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            vim.cmd.colorscheme("dracula")
+        end,
+    })
+elseif theme == "nord" then
+    table.insert(plugins, {
+        "shaunsingh/nord.nvim",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            vim.cmd.colorscheme("nord")
+        end,
+    })
+elseif theme == "catppuccin" then
+    table.insert(plugins, {
+        "catppuccin/nvim",
+        name = "catppuccin",
+        priority = 1000,
+        lazy = false,
+        config = function()
+            vim.opt.background = polarity
+            vim.cmd.colorscheme("catppuccin")
+        end,
+    })
+end
+
+return plugins

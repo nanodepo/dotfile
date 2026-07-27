@@ -1,0 +1,16 @@
+{
+  "name": "thunar",
+  "description": "Файловый менеджер XFCE с поддержкой архивов, томов и миниатюр.",
+  "packages": {
+    "official": [
+      "thunar",
+      "thunar-archive-plugin",
+      "thunar-volman",
+      "tumbler",
+      "ffmpegthumbnailer"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

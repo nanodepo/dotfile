@@ -1,0 +1,98 @@
+# MangoHud — оверлей мониторинга поверх Vulkan/OpenGL приложений.
+# Файл собран движком рендера: цвета приходят из активной темы формами color_*.
+# Документация ключей: https://github.com/flightlessmango/MangoHud
+#
+# Оверлей появляется во всякой игре Steam, если в параметрах запуска указан
+# `mangohud %command%`, и в обёртке gamescope-run — там его рисует mangoapp
+# прямо на слое композитора.
+
+################ ЧТО ПОКАЗЫВАТЬ ################
+
+# Кадры: число, время кадра и график разброса — главный признак статтеров.
+fps
+fps_metrics=avg,0.01
+frametime=1
+frame_timing=1
+histogram
+
+# Процессор: загрузка, частота и температура. У мобильного Ryzen троттлинг
+# по питанию и температуре — обычное дело, поэтому статус вынесен отдельно.
+cpu_stats
+cpu_temp
+cpu_mhz
+cpu_load_change
+cpu_load_value=50,80
+core_load_change
+
+# Графика: встроенная Radeon делит память и питание с процессором, поэтому
+# частота, потребление и VRAM важнее, чем на дискретной карте.
+gpu_stats
+gpu_temp
+gpu_core_clock
+gpu_power
+gpu_load_change
+gpu_load_value=50,80
+throttling_status
+
+# Память: VRAM (выделенная APU часть), системная RAM и swap в zram.
+vram
+ram
+swap
+
+# Контекст запуска: разрешение, версия драйвера, слой трансляции и режимы.
+resolution
+engine_version
+vulkan_driver
+wine
+gamemode
+fsr
+show_fps_limit
+
+# Ноутбук: заряд и потребление батареи.
+battery
+battery_icon
+
+################ КАК ПОКАЗЫВАТЬ ################
+
+legacy_layout=false
+position=top-left
+table_columns=3
+font_size=20
+background_alpha=0.55
+round_corners=6
+
+################ ЦВЕТА АКТИВНОЙ ТЕМЫ ################
+
+text_color=$(color_hex fgBase)
+background_color=$(color_hex bgDeep)
+engine_color=$(color_hex accent)
+frametime_color=$(color_hex orange)
+gpu_color=$(color_hex green)
+cpu_color=$(color_hex blue)
+vram_color=$(color_hex magenta)
+ram_color=$(color_hex cyan)
+io_color=$(color_hex yellow)
+wine_color=$(color_hex accentAlt)
+battery_color=$(color_hex green)
+network_color=$(color_hex blue)
+media_player_color=$(color_hex magenta)
+
+# Пороговые ряды: спокойный → внимание → перегрузка.
+cpu_load_color=$(color_hex green),$(color_hex yellow),$(color_hex red)
+gpu_load_color=$(color_hex green),$(color_hex yellow),$(color_hex red)
+
+################ УПРАВЛЕНИЕ ################
+
+# Правый Shift выбран как модификатор, чтобы не пересекаться с игровым вводом.
+toggle_hud=Shift_R+F12
+toggle_fps_limit=Shift_R+F1
+toggle_logging=Shift_R+F2
+
+# Ряд лимитов кадров: без ограничения → 60 → 45 → 30. На встроенной графике
+# фиксированные 45 или 30 кадров ровнее, чем плавающие 40–55.
+fps_limit=0,60,45,30
+
+# Журналы бенчмарков ложатся рядом с прочими данными сессии.
+output_folder=${HOME}/.local/share/mangohud
+log_duration=60
+permit_upload=0

@@ -1,0 +1,7 @@
+[Settings]
+gtk-application-prefer-dark-theme=$( [[ "$theme_polarity" == "dark" ]] && echo 1 || echo 0 )
+gtk-theme-name=adw-gtk3
+gtk-icon-theme-name=Adwaita
+gtk-font-name=${settings_font} ${settings_interfaceFontSizePt}pt
+gtk-cursor-theme-name=Bibata-Modern-Classic
+gtk-cursor-theme-size=24

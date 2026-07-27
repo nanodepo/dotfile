@@ -1,0 +1,16 @@
+{
+  "name": "eww",
+  "description": "Центрированный дашборд с часами, датой и системными метриками на Elkowar's Wacky Widgets.",
+  "packages": {
+    "official": [],
+    "aur": ["eww"]
+  },
+  "resources": [
+    { "src": "resources/eww.scss.in", "dest": "eww/eww.scss" },
+    { "src": "resources/eww.yuck.in", "dest": "eww/eww.yuck" },
+    { "src": "resources/scripts/netrate.sh", "dest": "eww/scripts/netrate.sh" },
+    { "src": "resources/scripts/clock.sh", "dest": "eww/scripts/clock.sh" },
+    { "src": "resources/systemd/eww.service", "dest": "systemd/user/eww.service" }
+  ],
+  "units": ["eww.service"]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "fuzzel",
+  "description": "Легковесный лаунчер приложений для Wayland.",
+  "packages": {
+    "official": [
+      "fuzzel"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/fuzzel.ini.in",
+      "dest": "fuzzel/fuzzel.ini"
+    }
+  ],
+  "units": []
+}

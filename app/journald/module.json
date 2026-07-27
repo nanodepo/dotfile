@@ -1,0 +1,10 @@
+{
+  "name": "journald",
+  "description": "Политика хранения логов (ограничение размера системного журнала).",
+  "packages": {
+    "official": [],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "base-system",
+  "description": "Базовые системные утилиты и инструменты командной строки (Workbench).",
+  "packages": {
+    "official": [
+      "base-devel",
+      "pacman-contrib",
+      "xdg-utils",
+      "glib2",
+      "eza",
+      "bat",
+      "fd",
+      "fzf",
+      "jq",
+      "ripgrep",
+      "shellcheck",
+      "direnv",
+      "cmatrix"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

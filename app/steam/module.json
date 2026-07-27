@@ -1,0 +1,43 @@
+{
+  "name": "steam",
+  "description": "Игровая станция: Steam, слой Proton, микрокомпозитор gamescope, оверлей MangoHud, профиль GameMode и системные твики под AMD APU.",
+  "packages": {
+    "official": [
+      "steam",
+      "steam-devices",
+      "gamescope",
+      "mangohud",
+      "lib32-mangohud",
+      "gamemode",
+      "lib32-gamemode",
+      "protontricks",
+      "mesa",
+      "lib32-mesa",
+      "vulkan-radeon",
+      "lib32-vulkan-radeon",
+      "vulkan-icd-loader",
+      "lib32-vulkan-icd-loader",
+      "vulkan-tools",
+      "mesa-utils",
+      "ttf-liberation",
+      "noto-fonts-cjk"
+    ],
+    "aur": [
+      "protonup-qt"
+    ]
+  },
+  "resources": [
+    { "src": "resources/MangoHud.conf.in", "dest": "MangoHud/MangoHud.conf" },
+    { "src": "resources/gamemode.ini.in", "dest": "gamemode.ini" },
+    { "src": "resources/gamescope-run.conf.in", "dest": "gamescope-run.conf" }
+  ],
+  "units": [
+    "gamemoded.service"
+  ],
+  "flags": {
+    "renderWidth": 1280,
+    "renderHeight": 720,
+    "upscaleFilter": "fsr",
+    "fsrSharpness": 5
+  }
+}

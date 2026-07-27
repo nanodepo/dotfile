@@ -1,0 +1,15 @@
+{
+  "name": "power",
+  "description": "Управление профилями энергопотребления (power-profiles-daemon)",
+  "packages": {
+    "official": [
+      "power-profiles-daemon"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": [
+    "power-profiles-daemon.service"
+  ]
+}

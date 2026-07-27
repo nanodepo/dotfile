@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# install — корневой драйвер модульной системы.
+#
+# Читает settings.json, обходит включённые модули из поля `modules` и применяет
+# их `app/<module>/install.sh`. Модуль, чей каталог ещё не создан, пропускается
+# без падения — так драйвер безопасен на любом этапе миграции.
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+mode_config=0
+declare -a explicit_modules=()
+
+# Разбор аргументов до загрузки настроек
+for arg in "$@"; do
+    case "$arg" in
+        --help|-h)
+            echo "Использование: ./install [--config] [модуль ...]"
+            echo ""
+            echo "  --config   Только применить конфигурацию, без установки пакетов."
+            echo "  модуль     Имена модулей для применения. Если не указаны,"
+            echo "             список берётся из .modules[] файла settings.json."
+            echo ""
+            echo "Доступные модули:"
+            for d in "$REPO_ROOT/app/"*; do
+                mod="$(basename "$d")"
+                [[ "$mod" == "_template" ]] && continue
+                [[ -d "$d" ]] && echo "  $mod"
+            done
+            exit 0
+            ;;
+        --config)
+            mode_config=1
+            ;;
+        -*)
+            echo "install: неизвестный флаг '$arg'" >&2
+            echo "Попробуйте './install --help' для справки." >&2
+            exit 1
+            ;;
+        *)
+            explicit_modules+=("$arg")
+            ;;
+    esac
+done
+
+# Проверка набора имён, если переданы явно
+if (( ${#explicit_modules[@]} > 0 )); then
+    for module in "${explicit_modules[@]}"; do
+        if [[ "$module" == "_template" ]] || [[ ! -d "$REPO_ROOT/app/$module" ]]; then
+            echo "install: неизвестный модуль '$module'" >&2
+            exit 1
+        fi
+    done
+    modules_to_run=("${explicit_modules[@]}")
+else
+    command -v jq >/dev/null || { echo "install: требуется jq" >&2; exit 1; }
+    mapfile -t modules_to_run < <(jq -r '.modules[]' "$REPO_ROOT/settings.json")
+fi
+
+# Предварительная проверка всего набора для --config
+if (( mode_config == 1 )); then
+    for module in "${modules_to_run[@]}"; do
+        module_dir="$REPO_ROOT/app/$module"
+        installer="$module_dir/install.sh"
+        
+        if [[ ! -d "$module_dir" ]]; then
+            echo "install: ошибка: каталог '$module_dir' не найден (модуль из settings.json несовместим с --config)" >&2
+            exit 1
+        fi
+        if [[ ! -f "$installer" ]]; then
+            echo "install: ошибка: файл '$installer' не найден (модуль '$module' несовместим с --config)" >&2
+            exit 1
+        fi
+        if ! grep -q "lib/module.sh" "$installer"; then
+            echo "install: ошибка: модуль '$module' не использует lib/module.sh (несовместим с --config)" >&2
+            exit 1
+        fi
+    done
+fi
+
+# Загрузка базы (settings.json) и активной темы в окружение для модулей.
+source "$REPO_ROOT/lib/render.sh"
+command -v jq >/dev/null || { echo "install: требуется jq" >&2; exit 1; }
+render_load_settings
+
+for module in "${modules_to_run[@]}"; do
+    module_dir="$REPO_ROOT/app/$module"
+    installer="$module_dir/install.sh"
+
+    # Полная установка без явных имён сохраняет совместимость
+    if (( mode_config == 0 )) && (( ${#explicit_modules[@]} == 0 )); then
+        if [[ ! -d "$module_dir" ]]; then
+            echo "install: модуль '$module' ещё не создан — пропуск" >&2
+            continue
+        fi
+        if [[ ! -f "$installer" ]]; then
+            echo "install: у модуля '$module' нет install.sh — пропуск" >&2
+            continue
+        fi
+    fi
+
+    echo "install: модуль '$module'"
+    if (( mode_config == 1 )); then
+        bash "$installer" --config
+    else
+        bash "$installer"
+    fi
+done

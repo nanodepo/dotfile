@@ -1,0 +1,26 @@
+{
+  "name": "hyprland",
+  "description": "Оконный менеджер Hyprland и базовые компоненты экосистемы (hyprpaper, hyprlock, hypridle).",
+  "packages": {
+    "official": [
+      "hyprland",
+      "hyprpaper",
+      "hyprlock",
+      "hypridle",
+      "imagemagick"
+    ],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/hyprland.lua.in", "dest": "hypr/hyprland.lua" },
+    { "src": "resources/hyprpaper.conf.in", "dest": "hypr/hyprpaper.conf" },
+    { "src": "resources/hyprlock.conf.in", "dest": "hypr/hyprlock.conf" },
+    { "src": "resources/hypridle.conf", "dest": "hypr/hypridle.conf" },
+    { "src": "resources/systemd/hyprpaper.service", "dest": "systemd/user/hyprpaper.service" },
+    { "src": "resources/systemd/hypridle.service", "dest": "systemd/user/hypridle.service" }
+  ],
+  "units": [
+    "hyprpaper.service",
+    "hypridle.service"
+  ]
+}

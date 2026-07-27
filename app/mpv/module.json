@@ -1,0 +1,18 @@
+{
+  "name": "mpv",
+  "description": "Медиаплеер с поддержкой Wayland, PipeWire и интеграцией MPRIS.",
+  "packages": {
+    "official": [
+      "mpv",
+      "mpv-mpris"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/mpv.conf.in",
+      "dest": "mpv/mpv.conf"
+    }
+  ],
+  "units": []
+}

@@ -1,0 +1,65 @@
+{
+  "palette": {
+    "base03": "002b36",
+    "base02": "073642",
+    "base01": "586e75",
+    "base00": "657b83",
+    "base0": "839496",
+    "base1": "93a1a1",
+    "base2": "eee8d5",
+    "base3": "fdf6e3",
+    "solarizedYellow": "b58900",
+    "solarizedOrange": "cb4b16",
+    "solarizedRed": "dc322f",
+    "solarizedMagenta": "d33682",
+    "solarizedViolet": "6c71c4",
+    "solarizedBlue": "268bd2",
+    "solarizedCyan": "2aa198",
+    "solarizedGreen": "859900"
+  },
+  "roles": {
+    "red": "solarizedRed",
+    "green": "solarizedGreen",
+    "yellow": "solarizedYellow",
+    "blue": "solarizedBlue",
+    "magenta": "solarizedMagenta",
+    "cyan": "solarizedCyan",
+    "orange": "solarizedOrange",
+    "magentaBright": "solarizedViolet",
+    "accent": "blue",
+    "accentAlt": "cyan",
+    "error": "red",
+    "warning": "yellow",
+    "ok": "green",
+    "hint": "blue",
+    "attention": "orange"
+  },
+  "modes": {
+    "dark": {
+      "polarity": "dark",
+      "roles": {
+        "bgDeep": "base03",
+        "bgBase": "base03",
+        "bgRaised": "base02",
+        "bgHigh": "base02",
+        "fgDim": "base01",
+        "fgSoft": "base00",
+        "fgMuted": "base0",
+        "fgBase": "base1"
+      }
+    },
+    "light": {
+      "polarity": "light",
+      "roles": {
+        "bgDeep": "base3",
+        "bgBase": "base3",
+        "bgRaised": "base2",
+        "bgHigh": "base2",
+        "fgDim": "base1",
+        "fgSoft": "base0",
+        "fgMuted": "base00",
+        "fgBase": "base01"
+      }
+    }
+  }
+}

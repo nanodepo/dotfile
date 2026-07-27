@@ -1,0 +1,24 @@
+{
+  "name": "neovim",
+  "description": "Текстовый редактор Neovim с конфигурацией на lua (lazy.nvim, LSP, Treesitter).",
+  "packages": {
+    "official": ["neovim", "python-pynvim", "wl-clipboard"],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/init.lua", "dest": "nvim/init.lua" },
+    { "src": "resources/lazy-lock.json", "dest": "nvim/lazy-lock.json" },
+    { "src": "resources/lua/config/autocmds.lua", "dest": "nvim/lua/config/autocmds.lua" },
+    { "src": "resources/lua/config/keymaps.lua", "dest": "nvim/lua/config/keymaps.lua" },
+    { "src": "resources/lua/config/options.lua", "dest": "nvim/lua/config/options.lua" },
+    { "src": "resources/lua/plugins/cmp.lua", "dest": "nvim/lua/plugins/cmp.lua" },
+    { "src": "resources/lua/plugins/colorscheme.lua.in", "dest": "nvim/lua/plugins/colorscheme.lua" },
+    { "src": "resources/lua/plugins/format.lua", "dest": "nvim/lua/plugins/format.lua" },
+    { "src": "resources/lua/plugins/lsp.lua", "dest": "nvim/lua/plugins/lsp.lua" },
+    { "src": "resources/lua/plugins/neo-tree.lua", "dest": "nvim/lua/plugins/neo-tree.lua" },
+    { "src": "resources/lua/plugins/telescope.lua", "dest": "nvim/lua/plugins/telescope.lua" },
+    { "src": "resources/lua/plugins/treesitter.lua", "dest": "nvim/lua/plugins/treesitter.lua" },
+    { "src": "resources/lua/plugins/ui.lua", "dest": "nvim/lua/plugins/ui.lua" }
+  ],
+  "units": []
+}

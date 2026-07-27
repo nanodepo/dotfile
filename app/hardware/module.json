@@ -1,0 +1,23 @@
+{
+  "name": "hardware",
+  "description": "Ядра, прошивки устройств, микрокод процессоров и утилиты управления аппаратными функциями (яркость).",
+  "packages": {
+    "official": [
+      "linux",
+      "linux-lts",
+      "linux-firmware",
+      "amd-ucode",
+      "intel-ucode",
+      "brightnessctl",
+      "lm_sensors"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/scripts/brightness.sh",
+      "dest": "hardware/scripts/brightness.sh"
+    }
+  ],
+  "units": []
+}

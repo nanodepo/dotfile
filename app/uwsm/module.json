@@ -1,0 +1,17 @@
+{
+  "name": "uwsm",
+  "description": "Universal Wayland Session Manager — оборачивает Wayland-композитор в полноценную systemd-сессию.",
+  "packages": {
+    "official": [
+      "uwsm"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/env",
+      "dest": "uwsm/env"
+    }
+  ],
+  "units": []
+}

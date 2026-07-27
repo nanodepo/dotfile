@@ -1,0 +1,26 @@
+{
+  "name": "clipboard",
+  "description": "Wayland copy/paste utilities and history lifecycle",
+  "packages": {
+    "official": [
+      "wl-clipboard",
+      "cliphist",
+      "wl-clip-persist"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/systemd/cliphist.service",
+      "dest": "systemd/user/cliphist.service"
+    },
+    {
+      "src": "resources/systemd/wl-clip-persist.service",
+      "dest": "systemd/user/wl-clip-persist.service"
+    }
+  ],
+  "units": [
+    "cliphist",
+    "wl-clip-persist"
+  ]
+}

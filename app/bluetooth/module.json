@@ -1,0 +1,11 @@
+{
+  "name": "bluetooth",
+  "description": "Протокол Bluetooth, инструменты командной строки (bluez) и апплет панели (blueman).",
+  "packages": {
+    "official": ["bluez", "bluez-utils", "blueman"],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": ["bluetooth.service"]
+}

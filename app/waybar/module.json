@@ -1,0 +1,15 @@
+{
+  "name": "waybar",
+  "description": "Wayland панель статуса для Hyprland.",
+  "packages": {
+    "official": ["waybar"],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/config", "dest": "waybar/config" },
+    { "src": "resources/style.css.in", "dest": "waybar/style.css" },
+    { "src": "resources/scripts/waybar-toggle.sh", "dest": "waybar/scripts/waybar-toggle.sh" },
+    { "src": "resources/systemd/waybar.service", "dest": "systemd/user/waybar.service" }
+  ],
+  "units": ["waybar.service"]
+}

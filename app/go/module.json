@@ -1,0 +1,14 @@
+{
+  "name": "go",
+  "description": "Go toolchain и Language Server (gopls) для разработки.",
+  "packages": {
+    "official": [
+      "go",
+      "gopls",
+      "delve"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

@@ -1,0 +1,22 @@
+[options]
+
+# Default background color matching the theme
+background = $(color_hex bgDeep)
+
+# Fullscreen behavior
+fullscreen = false
+
+# Do not list files at exit
+list_files_at_exit = false
+
+# Font settings for the overlay
+overlay_font = ${settings_font}:24
+
+# Overlay text color matching the theme
+overlay_text_color = $(color_hex fgBase)
+
+# Overlay background matching the theme
+overlay_background_color = $(color_hex bgBase)
+
+# Show images completely
+scaling_mode = shrink

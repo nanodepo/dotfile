@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=station
+Description=Экран входа рабочей станции; активное оформление — ${settings_theme}, вариант ${settings_mode}
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/catppuccin/sddm
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=station
+Theme-API=2.0
+License=MIT
+QtVersion=6

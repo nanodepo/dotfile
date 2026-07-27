@@ -1,0 +1,14 @@
+{
+  "name": "python",
+  "description": "Инструментарий Python: интерпретатор, пакетный менеджер uv и языковой сервер pyright.",
+  "packages": {
+    "official": [
+      "python",
+      "uv",
+      "pyright"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

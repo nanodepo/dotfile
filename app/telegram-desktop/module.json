@@ -1,0 +1,12 @@
+{
+  "name": "telegram-desktop",
+  "description": "Telegram Desktop — официальный клиент Telegram.",
+  "packages": {
+    "official": [
+      "telegram-desktop"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

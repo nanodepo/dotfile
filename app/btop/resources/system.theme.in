@@ -1,0 +1,52 @@
+# btop theme generated from system palette
+
+theme[main_bg]="$(color_hash bgBase)"
+theme[main_fg]="$(color_hash fgBase)"
+theme[title]="$(color_hash accent)"
+theme[hi_fg]="$(color_hash accentAlt)"
+theme[selected_bg]="$(color_hash bgRaised)"
+theme[selected_fg]="$(color_hash fgBase)"
+theme[inactive_fg]="$(color_hash fgMuted)"
+theme[proc_misc]="$(color_hash accentAlt)"
+
+theme[cpu_box]="$(color_hash bgHigh)"
+theme[mem_box]="$(color_hash bgHigh)"
+theme[net_box]="$(color_hash bgHigh)"
+theme[proc_box]="$(color_hash bgHigh)"
+theme[div_line]="$(color_hash bgRaised)"
+
+theme[temp_start]="$(color_hash ok)"
+theme[temp_mid]="$(color_hash warning)"
+theme[temp_end]="$(color_hash error)"
+
+theme[cpu_start]="$(color_hash ok)"
+theme[cpu_mid]="$(color_hash warning)"
+theme[cpu_end]="$(color_hash error)"
+
+theme[free_start]="$(color_hash ok)"
+theme[free_mid]="$(color_hash ok)"
+theme[free_end]="$(color_hash ok)"
+
+theme[cached_start]="$(color_hash fgMuted)"
+theme[cached_mid]="$(color_hash fgMuted)"
+theme[cached_end]="$(color_hash fgMuted)"
+
+theme[available_start]="$(color_hash ok)"
+theme[available_mid]="$(color_hash ok)"
+theme[available_end]="$(color_hash ok)"
+
+theme[used_start]="$(color_hash warning)"
+theme[used_mid]="$(color_hash error)"
+theme[used_end]="$(color_hash error)"
+
+theme[download_start]="$(color_hash ok)"
+theme[download_mid]="$(color_hash ok)"
+theme[download_end]="$(color_hash ok)"
+
+theme[upload_start]="$(color_hash accent)"
+theme[upload_mid]="$(color_hash accent)"
+theme[upload_end]="$(color_hash accent)"
+
+theme[process_start]="$(color_hash ok)"
+theme[process_mid]="$(color_hash warning)"
+theme[process_end]="$(color_hash error)"

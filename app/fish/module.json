@@ -1,0 +1,56 @@
+{
+  "name": "fish",
+  "description": "Интерактивная командная оболочка, её плагины и базовые CLI-утилиты",
+  "packages": {
+    "official": [
+      "fish",
+      "fisher",
+      "fzf",
+      "fd",
+      "bat",
+      "eza",
+      "zoxide",
+      "direnv",
+      "curl",
+      "jq",
+      "cmatrix",
+      "fastfetch"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/config.fish",
+      "dest": "fish/config.fish"
+    },
+    {
+      "src": "resources/conf.d/path.fish",
+      "dest": "fish/conf.d/path.fish"
+    },
+    {
+      "src": "resources/conf.d/theme.fish.in",
+      "dest": "fish/conf.d/theme.fish"
+    },
+    {
+      "src": "resources/functions/fish_prompt.fish",
+      "dest": "fish/functions/fish_prompt.fish"
+    },
+    {
+      "src": "resources/fish_plugins",
+      "dest": "fish/fish_plugins"
+    },
+    {
+      "src": "resources/fastfetch.jsonc.in",
+      "dest": "fastfetch/config.jsonc"
+    },
+    {
+      "src": "resources/scripts/claude-limits.sh",
+      "dest": "fastfetch/scripts/claude-limits.sh"
+    },
+    {
+      "src": "resources/scripts/codex-limits.sh",
+      "dest": "fastfetch/scripts/codex-limits.sh"
+    }
+  ],
+  "units": []
+}

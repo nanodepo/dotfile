@@ -1,0 +1,15 @@
+{
+  "name": "php",
+  "description": "Язык программирования PHP, менеджер зависимостей Composer и LSP сервер Phpactor",
+  "packages": {
+    "official": [
+      "php",
+      "composer"
+    ],
+    "aur": [
+      "phpactor"
+    ]
+  },
+  "resources": [],
+  "units": []
+}

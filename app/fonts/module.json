@@ -1,0 +1,16 @@
+{
+  "name": "fonts",
+  "description": "Базовый набор шрифтов для интерфейса, терминала и эмодзи",
+  "packages": {
+    "official": [
+      "ttf-jetbrains-mono-nerd",
+      "ttf-nerd-fonts-symbols",
+      "woff2-font-awesome",
+      "noto-fonts",
+      "noto-fonts-emoji"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

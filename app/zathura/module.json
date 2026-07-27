@@ -1,0 +1,15 @@
+{
+  "name": "zathura",
+  "description": "Просмотрщик PDF и других документов.",
+  "packages": {
+    "official": ["zathura", "zathura-pdf-mupdf"],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/zathurarc.in",
+      "dest": "zathura/zathurarc"
+    }
+  ],
+  "units": []
+}

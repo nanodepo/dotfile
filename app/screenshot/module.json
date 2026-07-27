@@ -1,0 +1,21 @@
+{
+  "name": "screenshot",
+  "description": "Набор инструментов для создания и аннотирования скриншотов (hyprshot, grim, slurp, swappy).",
+  "packages": {
+    "official": [
+      "grim",
+      "slurp",
+      "swappy",
+      "hyprshot",
+      "hyprpicker"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/swappy/config.in",
+      "dest": "swappy/config"
+    }
+  ],
+  "units": []
+}

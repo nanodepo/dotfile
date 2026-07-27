@@ -1,0 +1,16 @@
+{
+  "name": "portals",
+  "description": "Интерфейсы XDG Desktop Portal для взаимодействия приложений с Wayland и файловыми диалогами.",
+  "packages": {
+    "official": [
+      "xdg-desktop-portal",
+      "xdg-desktop-portal-hyprland",
+      "xdg-desktop-portal-gtk"
+    ],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/portals.conf", "dest": "xdg-desktop-portal/portals.conf" }
+  ],
+  "units": []
+}

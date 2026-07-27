@@ -1,0 +1,17 @@
+# Wayland
+gpu-context=wayland
+
+# Audio
+ao=pipewire
+
+# Hardware acceleration
+hwdec=auto-safe
+
+# Video output
+profile=gpu-hq
+vo=gpu-next
+
+# UI / OSD
+osc=yes
+osd-font="${settings_font}"
+osd-font-size=30

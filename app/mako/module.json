@@ -1,0 +1,24 @@
+{
+  "name": "mako",
+  "description": "Легковесный демон уведомлений для Wayland",
+  "packages": {
+    "official": [
+      "mako",
+      "libnotify"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/config.in",
+      "dest": "mako/config"
+    },
+    {
+      "src": "resources/systemd/mako.service",
+      "dest": "systemd/user/mako.service"
+    }
+  ],
+  "units": [
+    "mako.service"
+  ]
+}

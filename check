@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# check — локальная проверка репозитория без изменения живой системы.
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$REPO_ROOT"
+
+fail() {
+    echo "check: $*" >&2
+    exit 1
+}
+
+for command_name in jq shellcheck; do
+    command -v "$command_name" >/dev/null || {
+        fail "требуется $command_name (sudo pacman -S --needed $command_name)"
+    }
+done
+
+echo "check: синтаксис shell"
+mapfile -t shell_files < <(
+    find . -path './.git' -prune -o -type f -print |
+        sort |
+        while IFS= read -r file; do
+            IFS= read -r first_line < "$file" || true
+            [[ "$first_line" == '#!'*bash* ]] && printf '%s\n' "$file"
+        done
+)
+(( ${#shell_files[@]} > 0 )) || fail "shell-файлы не найдены"
+bash -n "${shell_files[@]}"
+shellcheck --external-sources --exclude=SC1091 "${shell_files[@]}"
+
+echo "check: JSON и настройки"
+mapfile -t json_files < <(find app themes -type f -name '*.json' -print | sort)
+json_files+=(settings.json)
+jq empty "${json_files[@]}" >/dev/null
+
+jq -e '
+    type == "object"
+    and ((keys - [
+        "accent",
+        "display",
+        "font",
+        "interfaceFontSizePt",
+        "mode",
+        "modules",
+        "theme"
+    ]) | length == 0)
+    and has("font", "interfaceFontSizePt", "theme", "mode", "display", "modules")
+    and (.font | type == "string" and length > 0)
+    and (.interfaceFontSizePt | type == "number" and . > 0)
+    and (.theme | type == "string" and length > 0)
+    and (.mode | type == "string" and length > 0)
+    and ((.accent // "") | type == "string")
+    and (.display | type == "object")
+    and (.display | keys | sort) == ["externalOutput", "internalOutput"]
+    and (.display.internalOutput | type == "string" and length > 0)
+    and (.display.externalOutput | type == "string" and length > 0)
+    and (.modules | type == "array" and length > 0)
+    and all(.modules[]; type == "string" and test("^[a-z0-9]+(?:-[a-z0-9]+)*$"))
+    and (.modules | length == (unique | length))
+' settings.json >/dev/null || fail "settings.json не соответствует контракту"
+
+echo "check: модули и ресурсы"
+mapfile -t enabled_modules < <(jq -r '.modules[]' settings.json | sort)
+mapfile -t present_modules < <(
+    find app -mindepth 1 -maxdepth 1 -type d ! -name '_template' -printf '%f\n' | sort
+)
+[[ "${enabled_modules[*]}" == "${present_modules[*]}" ]] ||
+    fail "settings.json:.modules должен совпадать с каталогами app/"
+
+declare -A resource_destinations=()
+for module_dir in app/*; do
+    [[ -d "$module_dir" ]] || continue
+    module_name="${module_dir##*/}"
+    manifest="$module_dir/module.json"
+    installer="$module_dir/install.sh"
+
+    [[ -f "$manifest" ]] || fail "$module_name: нет module.json"
+    [[ -x "$installer" ]] || fail "$module_name: install.sh отсутствует или не исполняемый"
+
+    jq -e --arg name "$module_name" '
+        def strings:
+            type == "array"
+            and all(.[]; type == "string" and length > 0);
+        type == "object"
+        and ((keys - [
+            "description",
+            "flags",
+            "name",
+            "packages",
+            "resources",
+            "systemUnits",
+            "units"
+        ]) | length == 0)
+        and .name == $name
+        and (.description | type == "string" and length > 0)
+        and (.packages | type == "object")
+        and (.packages | keys | sort) == ["aur", "official"]
+        and (.packages.official | strings)
+        and (.packages.aur | strings)
+        and (.resources | type == "array")
+        and all(
+            .resources[];
+            type == "object"
+            and (keys | sort) == ["dest", "src"]
+            and (.src | type == "string" and startswith("resources/"))
+            and (.dest | type == "string" and length > 0)
+        )
+        and ((.units // []) | strings)
+        and ((.systemUnits // []) | strings)
+        and (
+            (has("flags") | not)
+            or (.flags | type == "object" and length > 0)
+        )
+    ' "$manifest" >/dev/null || fail "$module_name: module.json не соответствует контракту"
+
+    grep -q 'lib/module.sh' "$installer" ||
+        fail "$module_name: install.sh не подключает lib/module.sh"
+
+    while IFS=$'\t' read -r src dest; do
+        [[ -n "$src" ]] || continue
+        [[ "$src" != /* && "$src" != *'/../'* && "$src" != '../'* ]] ||
+            fail "$module_name: небезопасный путь ресурса '$src'"
+        [[ "$dest" != /* && "$dest" != *'/../'* && "$dest" != '../'* ]] ||
+            fail "$module_name: небезопасный путь назначения '$dest'"
+        [[ -f "$module_dir/$src" ]] ||
+            fail "$module_name: ресурс '$src' не существует"
+        [[ -z "${resource_destinations[$dest]:-}" ]] ||
+            fail "$module_name: назначение '$dest' уже занято модулем ${resource_destinations[$dest]}"
+        resource_destinations["$dest"]="$module_name"
+    done < <(jq -r '.resources[]? | [.src, .dest] | @tsv' "$manifest")
+done
+
+echo "check: варианты тем"
+source "$REPO_ROOT/lib/render.sh"
+required_json="$(render_names_json "${RENDER_REQUIRED_KEYS[@]}")"
+defaults_json="$(render_pairs_json "${RENDER_OPTIONAL_KEYS[@]}")"
+accents_json="$(render_names_json "${RENDER_ACCENT_KEYS[@]}")"
+ansi_hues_json="$(render_names_json "${RENDER_ANSI_HUES[@]}")"
+ansi_mono_json="$(render_pairs_json "${RENDER_ANSI_MONO[@]}")"
+
+for theme_file in themes/*.json; do
+    theme_name="${theme_file##*/}"
+    theme_name="${theme_name%.json}"
+    while IFS= read -r theme_mode; do
+        parsed="$(
+            jq -r \
+                --arg theme "$theme_name" \
+                --arg mode "$theme_mode" \
+                --arg accent "" \
+                --argjson required "$required_json" \
+                --argjson defaults "$defaults_json" \
+                --argjson accentKeys "$accents_json" \
+                --argjson ansiHues "$ansi_hues_json" \
+                --argjson ansiMono "$ansi_mono_json" \
+                "$RENDER_THEME_JQ" "$theme_file"
+        )" || fail "$theme_name/$theme_mode: тема не разобрана"
+        [[ "$parsed" != ERR$'\t'* ]] ||
+            fail "$theme_name/$theme_mode: ${parsed#*$'\t'}"
+    done < <(jq -r '.modes | keys[]' "$theme_file")
+done
+
+echo "check: внутренние ссылки Markdown"
+while IFS= read -r markdown_file; do
+    while IFS= read -r markdown_link; do
+        link="${markdown_link#*(}"
+        link="${link%)}"
+        link="${link%%#*}"
+        case "$link" in
+            ''|http://*|https://*|mailto:*) continue ;;
+        esac
+        [[ -e "$(dirname "$markdown_file")/$link" ]] ||
+            fail "$markdown_file: ссылка ведёт в отсутствующий '$link'"
+    done < <(grep -oE '\[[^]]+\]\([^)]+\)' "$markdown_file" || true)
+done < <(
+    find . -path './.git' -prune -o -type f -name '*.md' -print | sort
+)
+
+echo "check: OK"

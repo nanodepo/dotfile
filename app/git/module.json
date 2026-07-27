@@ -1,0 +1,18 @@
+{
+  "name": "git",
+  "description": "Система контроля версий с конфигурацией, алиасами и git-delta",
+  "packages": {
+    "official": [
+      "git",
+      "git-delta"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/gitconfig",
+      "dest": "git/config"
+    }
+  ],
+  "units": []
+}

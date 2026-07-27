@@ -1,0 +1,10 @@
+{
+  "name": "memory",
+  "description": "Сжатие оперативной памяти (zram) через systemd-owned zram-generator",
+  "packages": {
+    "official": ["zram-generator"],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

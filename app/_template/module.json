@@ -1,0 +1,11 @@
+{
+  "name": "_template",
+  "description": "Образец модуля. Скопируйте каталог в app/<module>/ и заполните.",
+  "packages": {
+    "official": [],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": []
+}

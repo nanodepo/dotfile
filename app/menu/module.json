@@ -1,0 +1,16 @@
+{
+  "name": "menu",
+  "description": "Общие меню сессии (питание, Wi-Fi и др.)",
+  "packages": {
+    "official": [],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/scripts/lib.sh", "dest": "menu/lib.sh" },
+    { "src": "resources/scripts/power.sh", "dest": "menu/power.sh" },
+    { "src": "resources/scripts/wifi.sh", "dest": "menu/wifi.sh" },
+    { "src": "resources/keybinds.tsv", "dest": "menu/keybinds.tsv" },
+    { "src": "resources/scripts/keybinds.sh", "dest": "menu/keybinds.sh" }
+  ],
+  "units": []
+}

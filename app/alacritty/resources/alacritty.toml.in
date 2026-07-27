@@ -1,0 +1,49 @@
+# Alacritty. Ключи и допустимые значения: man 5 alacritty.
+# Файл рендерится модулем alacritty из resources/alacritty.toml.in — правки вносятся там.
+
+[font]
+size = $settings_interfaceFontSizePt
+normal = { family = "${settings_font}", style = "Regular" }
+
+[window]
+padding = { x = 8, y = 8 }
+dynamic_padding = true
+
+# Заголовок и рамку окна рисует Hyprland, поэтому декораций терминал не просит.
+decorations = "None"
+
+[selection]
+# Выделение уходит и в CLIPBOARD, не только в PRIMARY.
+save_to_clipboard = true
+
+[colors.primary]
+background = "$(color_hash bgBase)"
+foreground = "$(color_hash fgBase)"
+
+[colors.cursor]
+cursor = "$(color_hash cursor)"
+text = "CellBackground"
+
+[colors.selection]
+background = "$(color_hash selection)"
+text = "$(color_hash fgBase)"
+
+[colors.normal]
+black   = "$(color_hash ansi0)"
+red     = "$(color_hash ansi1)"
+green   = "$(color_hash ansi2)"
+yellow  = "$(color_hash ansi3)"
+blue    = "$(color_hash ansi4)"
+magenta = "$(color_hash ansi5)"
+cyan    = "$(color_hash ansi6)"
+white   = "$(color_hash ansi7)"
+
+[colors.bright]
+black   = "$(color_hash ansi8)"
+red     = "$(color_hash ansi9)"
+green   = "$(color_hash ansi10)"
+yellow  = "$(color_hash ansi11)"
+blue    = "$(color_hash ansi12)"
+magenta = "$(color_hash ansi13)"
+cyan    = "$(color_hash ansi14)"
+white   = "$(color_hash ansi15)"

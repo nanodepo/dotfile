@@ -1,0 +1,13 @@
+{
+  "name": "sddm",
+  "description": "Менеджер дисплеев (SDDM) на Wayland с авторской темой station.",
+  "packages": {
+    "official": ["sddm", "weston", "qt6-svg", "qt6-declarative", "imagemagick"],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/sddm.conf.in", "dest": "sddm/sddm.conf" }
+  ],
+  "units": [],
+  "systemUnits": ["sddm.service"]
+}

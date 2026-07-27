@@ -1,0 +1,12 @@
+{
+  "name": "nodejs",
+  "description": "Среда выполнения Node.js через быстрый менеджер версий fnm.",
+  "packages": {
+    "official": ["fnm"],
+    "aur": []
+  },
+  "resources": [
+    { "src": "resources/fnm.fish", "dest": "fish/conf.d/fnm.fish" }
+  ],
+  "units": []
+}

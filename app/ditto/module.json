@@ -1,0 +1,15 @@
+{
+  "name": "ditto",
+  "description": "Системный ASCII-визуализатор клавиатуры и кикастер в терминале.",
+  "packages": {
+    "official": [],
+    "aur": ["ditto"]
+  },
+  "resources": [
+    {
+      "src": "resources/config.json",
+      "dest": "ditto/config.json"
+    }
+  ],
+  "units": []
+}

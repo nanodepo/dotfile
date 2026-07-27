@@ -1,0 +1,14 @@
+{
+  "name": "xdg-user-dirs",
+  "description": "Управление стандартными директориями пользователя (Desktop, Downloads, Music и т.д.).",
+  "packages": {
+    "official": [
+      "xdg-user-dirs"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [
+    "xdg-user-dirs.service"
+  ]
+}

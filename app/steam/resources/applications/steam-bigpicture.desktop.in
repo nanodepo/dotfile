@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Steam Big Picture
+GenericName=Игровой режим
+Comment=Клиент Steam в отдельном слое gamescope: полный экран, управление геймпадом
+Exec=${HOME}/.local/bin/steam-bigpicture
+Icon=steam
+Terminal=false
+Categories=Game;
+Keywords=steam;gamescope;bigpicture;игры;геймпад;
+StartupNotify=false
+PrefersNonDefaultGPU=false

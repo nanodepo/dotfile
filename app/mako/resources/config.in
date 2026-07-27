@@ -1,0 +1,23 @@
+font=$settings_font ${settings_interfaceFontSizePt}pt
+background-color=$(color_hash bgBase)
+text-color=$(color_hash fgBase)
+border-color=$(color_hash accent)
+border-size=2
+border-radius=8
+padding=8
+margin=8
+default-timeout=5000
+
+[urgency=low]
+border-color=$(color_hash fgDim)
+
+[urgency=normal]
+border-color=$(color_hash accent)
+
+[urgency=critical]
+border-color=$(color_hash error)
+default-timeout=0
+
+[app-name=osd]
+progress-color=$(color_hash accent)
+default-timeout=1500

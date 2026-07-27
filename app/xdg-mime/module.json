@@ -1,0 +1,17 @@
+{
+  "name": "xdg-mime",
+  "description": "Утилиты для работы с ассоциациями файлов и MIME типами (xdg-utils).",
+  "packages": {
+    "official": [
+      "xdg-utils"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/mimeapps.list",
+      "dest": "mimeapps.list"
+    }
+  ],
+  "units": []
+}

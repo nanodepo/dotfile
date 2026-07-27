@@ -1,0 +1,17 @@
+{
+  "name": "google-chrome",
+  "description": "Google Chrome с флагами для Wayland",
+  "packages": {
+    "official": [],
+    "aur": [
+      "google-chrome"
+    ]
+  },
+  "resources": [
+    {
+      "src": "resources/chrome-flags.conf",
+      "dest": "chrome-flags.conf"
+    }
+  ],
+  "units": []
+}

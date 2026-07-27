@@ -1,0 +1,39 @@
+set default-bg "$theme_bgDeep"
+set default-fg "$theme_fgBase"
+
+set statusbar-bg "$theme_bgDeep"
+set statusbar-fg "$theme_fgBase"
+
+set inputbar-bg "$theme_bgBase"
+set inputbar-fg "$theme_fgBase"
+
+set notification-bg "$theme_bgBase"
+set notification-fg "$theme_fgBase"
+set notification-error-bg "$theme_red"
+set notification-error-fg "$theme_bgDeep"
+set notification-warning-bg "$theme_yellow"
+set notification-warning-fg "$theme_bgDeep"
+
+set completion-bg "$theme_bgDeep"
+set completion-fg "$theme_fgBase"
+set completion-group-bg "$theme_bgDeep"
+set completion-group-fg "$theme_blue"
+set completion-highlight-bg "$theme_bgBase"
+set completion-highlight-fg "$theme_fgBase"
+
+set index-bg "$theme_bgDeep"
+set index-fg "$theme_fgBase"
+set index-active-bg "$theme_bgBase"
+set index-active-fg "$theme_fgBase"
+
+set render-loading-bg "$theme_bgDeep"
+set render-loading-fg "$theme_fgBase"
+
+set highlight-color "$theme_yellow"
+set highlight-active-color "$theme_blue"
+
+# Настройки инверсии (для удобного переключения через Ctrl+R)
+set recolor-lightcolor "$theme_bgDeep"
+set recolor-darkcolor "$theme_fgBase"
+
+set selection-clipboard clipboard

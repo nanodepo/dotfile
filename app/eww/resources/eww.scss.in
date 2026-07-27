@@ -1,0 +1,82 @@
+// Оформление дашборда. Цвета приходят из [data.palette].
+//
+// `all: unset` в `*` сбрасывает и кегль, поэтому размер объявляет каждый класс.
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", "Noto Sans", "Noto Color Emoji";
+  color: $(color_hash fgBase);
+}
+
+// --- часы и метрики ---------------------------------------------------------
+
+.clock {
+  font-size: 176px;
+  font-weight: 900;
+  letter-spacing: -7px;
+  color: $(color_hash fgBase);
+}
+
+.date {
+  font-size: 16px;
+  font-weight: 600;
+  color: $(color_hash fgMuted);
+}
+
+.metrics {
+  margin-top: 4px;
+}
+
+// Метку от значения отличает насыщенность, а не цвет: семантическая роль
+// занята состоянием данных и на постоянную подпись не тратится.
+.metric-name {
+  font-size: ${settings_interfaceFontSizePt}pt;
+  font-weight: 700;
+  color: $(color_hash fgMuted);
+}
+
+.metric-value {
+  font-size: ${settings_interfaceFontSizePt}pt;
+  font-weight: 400;
+  color: $(color_hash fgBase);
+}
+
+// Ответа ещё не было: вместо значения `—`.
+.metric-empty {
+  font-size: ${settings_interfaceFontSizePt}pt;
+  font-weight: 400;
+  color: $(color_hash fgDim);
+}
+
+// Источник не ответил: вместо значения `?`. Отсутствие данных — отклонение,
+// требующее взгляда, а не критическое значение, поэтому `attention`, не `error`.
+.metric-failed {
+  font-size: ${settings_interfaceFontSizePt}pt;
+  font-weight: 400;
+  color: $(color_hash attention);
+}
+
+// --- календарь --------------------------------------------------------------
+
+.calendar-widget {
+  padding: 16px;
+  background-color: $(color_hash bgDeep);
+  border: 2px solid $(color_hash border);
+  border-radius: 8px;
+  color: $(color_hash fgBase);
+}
+
+.calendar-widget header {
+  color: $(color_hash fgBase);
+  font-weight: bold;
+}
+
+.calendar-widget button {
+  color: $(color_hash fgSoft);
+}
+
+.calendar-widget:selected {
+  background-color: $(color_hash accent);
+  color: $(color_hash bgBase);
+  border-radius: 4px;
+}

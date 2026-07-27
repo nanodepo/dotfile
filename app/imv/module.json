@@ -1,0 +1,15 @@
+{
+  "name": "imv",
+  "description": "Просмотрщик изображений для Wayland.",
+  "packages": {
+    "official": ["imv"],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/config.in",
+      "dest": "imv/config"
+    }
+  ],
+  "units": []
+}

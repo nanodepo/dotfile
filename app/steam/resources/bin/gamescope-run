@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# gamescope-run — запуск игры в микрокомпозиторе gamescope под профилем GameMode.
+#
+# Файл разворачивается модулем steam модульной dotfiles-системы.
+#
+# Использование в параметрах запуска игры Steam:
+#     gamescope-run -- %command%
+#
+# Отклонение от умолчаний задаётся переменными окружения там же:
+#     GS_RENDER_WIDTH=960 GS_RENDER_HEIGHT=540 gamescope-run -- %command%
+#
+# Умолчания живут в ~/.config/gamescope-run.conf, их разворачивает модуль.
+# Порядок приоритета: окружение → конфиг → встроенные значения.
+
+usage() {
+    cat <<'USAGE'
+gamescope-run [--] <команда> [аргументы…]
+
+Запускает команду внутри gamescope: игра рисует кадр в пониженном разрешении,
+композитор растягивает его до разрешения монитора выбранным апскейлером и
+держит предел кадров. Профиль GameMode поднимается на время запуска.
+
+Переменные окружения (умолчания — в ~/.config/gamescope-run.conf):
+  GS_RENDER_WIDTH, GS_RENDER_HEIGHT   разрешение рендера игры
+  GS_OUT_WIDTH, GS_OUT_HEIGHT         разрешение вывода (по умолчанию — монитора)
+  GS_REFRESH                          частота монитора, Гц
+  GS_FPS_LIMIT                        предел кадров, 0 — по частоте монитора
+  GS_FILTER                           fsr | nis | linear | nearest | pixel
+  GS_SHARPNESS                        резкость FSR, 0–20
+  GS_HUD                              1 — оверлей MangoHud, 0 — без него
+  GS_VRR                              1 — переменная частота обновления
+  GS_GAMEMODE                         0 — не поднимать профиль GameMode
+  GS_EXTRA                            дополнительные флаги gamescope
+
+Примеры:
+  gamescope-run -- %command%                        параметры запуска Steam
+  GS_FPS_LIMIT=45 gamescope-run -- %command%        ровные 45 кадров
+  GS_FILTER=pixel gamescope-run -- %command%        пиксельный апскейл для 2D
+  gamescope-run mangohud vkcube                     проверка стека без Steam
+USAGE
+}
+
+case "${1-}" in
+    -h | --help)
+        usage
+        exit 0
+        ;;
+esac
+
+command -v gamescope >/dev/null || {
+    echo "gamescope-run: gamescope не установлен" >&2
+    exit 1
+}
+
+# Умолчания модуля, если конфиг развёрнут.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/gamescope-run.conf"
+# shellcheck disable=SC1090  # Путь известен только в рантайме.
+[[ -r "$config" ]] && source "$config"
+
+render_width="${GS_RENDER_WIDTH:-1280}"
+render_height="${GS_RENDER_HEIGHT:-720}"
+filter="${GS_FILTER:-fsr}"
+sharpness="${GS_SHARPNESS:-5}"
+fps_limit="${GS_FPS_LIMIT:-0}"
+hud="${GS_HUD:-1}"
+vrr="${GS_VRR:-0}"
+use_gamemode="${GS_GAMEMODE:-1}"
+extra="${GS_EXTRA:-}"
+
+# Геометрия вывода: заданная явно, иначе от активного монитора Hyprland,
+# иначе безопасное значение для внешнего экрана.
+out_width="${GS_OUT_WIDTH:-}"
+out_height="${GS_OUT_HEIGHT:-}"
+refresh="${GS_REFRESH:-}"
+
+if [[ -z "$out_width" || -z "$out_height" || -z "$refresh" ]] &&
+    command -v hyprctl >/dev/null && command -v jq >/dev/null; then
+    # Логический размер активного монитора: физические пиксели, делённые на
+    # масштаб, — именно в этой сетке композитор откроет окно gamescope.
+    monitor="$(hyprctl monitors -j 2>/dev/null |
+        jq -r 'map(select(.focused)) | first |
+               select(. != null) |
+               "\((.width / .scale) | floor) \((.height / .scale) | floor) \(.refreshRate | round)"' ||
+        true)"
+    if [[ -n "$monitor" ]]; then
+        read -r detected_width detected_height detected_refresh <<<"$monitor"
+        out_width="${out_width:-$detected_width}"
+        out_height="${out_height:-$detected_height}"
+        refresh="${refresh:-$detected_refresh}"
+    fi
+fi
+
+out_width="${out_width:-1920}"
+out_height="${out_height:-1080}"
+refresh="${refresh:-60}"
+
+# Ноль означает «по частоте монитора».
+[[ "$fps_limit" == "0" ]] && fps_limit="$refresh"
+
+# Ведущий `--` приходит из параметров запуска Steam и до gamescope не идёт.
+[[ "${1-}" == "--" ]] && shift
+
+if [[ $# -eq 0 ]]; then
+    echo "gamescope-run: не указана команда запуска" >&2
+    usage >&2
+    exit 1
+fi
+
+gamescope_args=(
+    -W "$out_width" -H "$out_height"
+    -w "$render_width" -h "$render_height"
+    -r "$fps_limit"
+    -F "$filter"
+    --fsr-sharpness "$sharpness"
+    --fullscreen
+    # Интеграция со Steam: оверлей, скриншоты и горячие клавиши клиента.
+    --steam
+)
+
+# Оверлей рисуется отдельным клиентом прямо на слое композитора и почти не
+# трогает кадр игры — в отличие от слоя MangoHud внутри процесса игры.
+if [[ "$hud" == "1" ]] && command -v mangoapp >/dev/null; then
+    gamescope_args+=(--mangoapp)
+fi
+
+[[ "$vrr" == "1" ]] && gamescope_args+=(--adaptive-sync)
+
+# Дополнительные флаги приходят одной строкой и разбираются по словам.
+if [[ -n "$extra" ]]; then
+    read -r -a extra_args <<<"$extra"
+    gamescope_args+=("${extra_args[@]}")
+fi
+
+# Драйвер NT-синхронизации ядра — для сборок Proton, которым нужен явный запрос.
+# Сборки, где ntsync включён по умолчанию, переменную просто игнорируют.
+if [[ -r /dev/ntsync ]]; then
+    export PROTON_USE_NTSYNC=1
+fi
+
+game_command=("$@")
+
+# Профиль производительности поднимается вокруг процесса игры, а не вокруг
+# композитора, поэтому gamemoderun стоит после разделителя.
+if [[ "$use_gamemode" == "1" ]] && command -v gamemoderun >/dev/null; then
+    game_command=(gamemoderun "${game_command[@]}")
+fi
+
+exec gamescope "${gamescope_args[@]}" -- "${game_command[@]}"

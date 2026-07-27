@@ -1,0 +1,20 @@
+[General]
+Font="${settings_font}"
+FontSize=${settings_interfaceFontSizePt}
+ClockEnabled="true"
+CustomBackground="true"
+Background="backgrounds/wall.png"
+LoginBackground="false"
+UserIcon="false"
+
+BgDeep="$(color_hash bgDeep)"
+BgBase="$(color_hash bgBase)"
+BgRaised="$(color_hash bgRaised)"
+BgHigh="$(color_hash bgHigh)"
+FgDim="$(color_hash fgDim)"
+FgSoft="$(color_hash fgSoft)"
+FgMuted="$(color_hash fgMuted)"
+FgBase="$(color_hash fgBase)"
+Warning="$(color_hash warning)"
+Error="$(color_hash error)"
+Magenta="$(color_hash magenta)"

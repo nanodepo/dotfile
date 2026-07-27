@@ -1,0 +1,26 @@
+{
+  "name": "audio",
+  "description": "Звуковая подсистема на базе PipeWire, WirePlumber и микшера pavucontrol.",
+  "packages": {
+    "official": [
+      "pipewire",
+      "pipewire-audio",
+      "pipewire-alsa",
+      "pipewire-pulse",
+      "wireplumber",
+      "pavucontrol"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/scripts/volume.sh",
+      "dest": "audio/scripts/volume.sh"
+    }
+  ],
+  "units": [
+    "pipewire.socket",
+    "pipewire-pulse.socket",
+    "wireplumber.service"
+  ]
+}

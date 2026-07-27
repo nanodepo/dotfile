@@ -1,0 +1,82 @@
+;; --- источники данных ----------------------------------------------------
+;;
+;; Источник, который не смог получить значение, печатает `?`. Пустая строка
+;; означает «ответа ещё не было»: метрика показывает `—` и не схлопывает
+;; раскладку.
+
+;; Часы идут отдельным источником, а не опросом по интервалу: тик выровнен по
+;; границе минуты, поэтому показанное значение меняется одновременно с ней.
+;; Секунд на дашборде нет — их смена перерисовывала бы фоновый слой каждую
+;; секунду, а блюр Hyprland кэширует такие слои и держит на экране прошлый
+;; кадр поверх нового.
+;;
+;; До первого тика стоит маска, а не `—`: часы набраны кеглем 176, и подстановка
+;; одного знака вместо пяти сдвинула бы центрированную панель на первом кадре.
+(deflisten time :initial "--:--" "~/.config/eww/scripts/clock.sh")
+
+(defpoll today :interval "60s" "date '+%A, %d %B %Y'")
+
+(defpoll cpu :interval "2s"
+  "top -bn2 -d 0.4 | awk '/^%Cpu/ {u = 100 - \$8; ok = 1} END {if (ok) printf \"%d%%\", u; else printf \"?\"}'")
+
+(defpoll ram :interval "2s"
+  "free -m | awk '/^Mem:/ {ok = 1; printf \"%d%% (%.1fG / %.1fG)\", \$3/\$2*100, \$3/1024, \$2/1024} END {if (!ok) printf \"?\"}'")
+
+(deflisten net "~/.config/eww/scripts/netrate.sh CloudflareWARP")
+
+;; --- виджеты -------------------------------------------------------------
+
+(defwidget metric [name value failed]
+  (box :orientation "h" :space-evenly false :spacing 8
+    (label :text name :class "metric-name")
+    (label :text {value == "" ? "—" : (failed ? "?" : value)}
+           :class {value == "" ? "metric-empty" : (failed ? "metric-failed" : "metric-value")})))
+
+(defwidget panel []
+  (box :orientation "v" :space-evenly false :spacing 8
+       :halign "center" :valign "center" :class "panel"
+    (label :text time  :class "clock")
+    (label :text today :class "date")
+    (box :orientation "h" :space-evenly false :spacing 20
+         :halign "center" :class "metrics"
+      (metric :name "CPU" :value cpu :failed {cpu == "?"})
+      (metric :name "RAM" :value ram :failed {ram == "?"})
+      (metric :name "NET" :value net :failed {matches(net, "not found")}))))
+
+;; `centerbox` держит средний элемент в геометрическом центре независимо от
+;; размеров крайних элементов. Два вложенных контейнера центрируют панель по
+;; вертикали и горизонтали во всём окне.
+(defwidget desktop []
+  (centerbox :orientation "v" :class "dashboard"
+             :hexpand true :vexpand true
+    (box)
+    (centerbox :orientation "h" :hexpand true
+      (box)
+      (panel)
+      (box))
+    (box)))
+
+;; --- окна ----------------------------------------------------------------
+;;
+;; Размер задан долей выхода, поэтому дашборд занимает монитор целиком при
+;; любом разрешении. Монитор выбран номером — селектор по имени и хотплаг
+;; остаются за фичей `arch-eww-geometry`.
+
+(defwindow dashboard
+  :monitor "$eww_monitor"
+  :geometry (geometry :x "0" :y "0"
+                      :width "100%" :height "100%"
+                      :anchor "top left")
+  :stacking "bg"
+  :exclusive false
+  :focusable false
+  (desktop))
+
+(defwindow calendar
+  :monitor "$eww_monitor"
+  :geometry (geometry :x "0" :y "0"
+                      :anchor "center")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (calendar :class "calendar-widget"))

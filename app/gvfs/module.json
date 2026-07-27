@@ -1,0 +1,17 @@
+{
+  "name": "gvfs",
+  "description": "Виртуальная файловая система GNOME и расширения для монтирования (MTP, SMB, NFS).",
+  "packages": {
+    "official": [
+      "gvfs",
+      "gvfs-mtp",
+      "gvfs-gphoto2",
+      "gvfs-smb",
+      "gvfs-nfs",
+      "udisks2"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

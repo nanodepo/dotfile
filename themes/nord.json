@@ -1,0 +1,65 @@
+{
+  "palette": {
+    "nord0": "2e3440",
+    "nord1": "3b4252",
+    "nord2": "434c5e",
+    "nord3": "4c566a",
+    "nord4": "d8dee9",
+    "nord5": "e5e9f0",
+    "nord6": "eceff4",
+    "nord7": "8fbcbb",
+    "nord8": "88c0d0",
+    "nord9": "81a1c1",
+    "nord10": "5e81ac",
+    "nord11": "bf616a",
+    "nord12": "d08770",
+    "nord13": "ebcb8b",
+    "nord14": "a3be8c",
+    "nord15": "b48ead"
+  },
+  "roles": {
+    "red": "nord11",
+    "green": "nord14",
+    "yellow": "nord13",
+    "blue": "nord9",
+    "magenta": "nord15",
+    "cyan": "nord8",
+    "orange": "nord12",
+    "cyanBright": "nord7",
+    "accent": "cyan",
+    "accentAlt": "blue",
+    "error": "red",
+    "warning": "yellow",
+    "ok": "green",
+    "hint": "blue",
+    "attention": "orange"
+  },
+  "modes": {
+    "dark": {
+      "polarity": "dark",
+      "roles": {
+        "bgDeep": "nord0",
+        "bgBase": "nord0",
+        "bgRaised": "nord1",
+        "bgHigh": "nord2",
+        "fgDim": "nord3",
+        "fgSoft": "nord4",
+        "fgMuted": "nord5",
+        "fgBase": "nord6"
+      }
+    },
+    "light": {
+      "polarity": "light",
+      "roles": {
+        "bgDeep": "nord6",
+        "bgBase": "nord6",
+        "bgRaised": "nord5",
+        "bgHigh": "nord4",
+        "fgDim": "nord3",
+        "fgSoft": "nord2",
+        "fgMuted": "nord1",
+        "fgBase": "nord0"
+      }
+    }
+  }
+}

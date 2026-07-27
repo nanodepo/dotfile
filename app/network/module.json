@@ -1,0 +1,17 @@
+{
+  "name": "network",
+  "description": "Сетевой стек: NetworkManager, iwd в качестве Wi-Fi бэкенда и GUI для настройки.",
+  "packages": {
+    "official": [
+      "networkmanager",
+      "iwd",
+      "nm-connection-editor"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": [
+    "NetworkManager.service"
+  ]
+}

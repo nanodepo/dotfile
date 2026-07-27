@@ -1,0 +1,15 @@
+{
+  "name": "gnome-keyring",
+  "description": "Служба Secret Service для хранения паролей и ключей. Включает клиентскую библиотеку libsecret.",
+  "packages": {
+    "official": [
+      "gnome-keyring",
+      "libsecret"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [
+    "gnome-keyring-daemon.service"
+  ]
+}

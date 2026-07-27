@@ -4,7 +4,7 @@
 хранит подборку вдохновения: модуль ссылается только на upstream, необходимый
 для выбора, применения или проверки провайдера.
 
-Все записи ниже проверены 2026-07-22.
+Все записи ниже проверены 2026-07-24.
 
 | Область | Официальный источник | Что подтверждается |
 |---|---|---|
@@ -66,9 +66,9 @@
 | launcher | [Fuzzel](https://codeberg.org/dnkl/fuzzel) | Wayland launcher и dmenu mode |
 | notifications | [Mako](https://github.com/emersion/mako) | Wayland notification daemon и control client |
 | Hyprland shell | [Hyprpaper](https://github.com/hyprwm/hyprpaper), [Hyprlock](https://github.com/hyprwm/hyprlock), [Hypridle](https://github.com/hyprwm/hypridle) | wallpaper, lock и idle providers |
-| clipboard | [wl-clipboard](https://github.com/bugaevc/wl-clipboard), [cliphist](https://github.com/sentriz/cliphist) | Wayland copy/paste и history lifecycle |
+| clipboard | [wl-clipboard](https://github.com/bugaevc/wl-clipboard), [cliphist](https://github.com/sentriz/cliphist), [wl-clip-persist](https://github.com/Linus789/wl-clip-persist) | Wayland copy/paste, history lifecycle и удержание буфера после закрытия источника |
 | screenshots | [grim](https://sr.ht/~emersion/grim/), [slurp](https://github.com/emersion/slurp), [swappy](https://github.com/jtheoof/swappy) | capture, region selection и annotation |
-| terminal | [Foot](https://codeberg.org/dnkl/foot) | native Wayland terminal и server mode |
+| terminal | [Alacritty](https://github.com/alacritty/alacritty), [`man 5 alacritty`](https://github.com/alacritty/alacritty/blob/master/extra/man/alacritty.5.scd) | native Wayland terminal, TOML-конфигурация и ключи оформления |
 | interactive shell | [Fish](https://fishshell.com/docs/current/) | interactive shell lifecycle и configuration |
 | editor | [Neovim](https://neovim.io/doc/) | editor runtime, LSP и terminal APIs |
 | version control | [Git](https://git-scm.com/docs) | repository client и configuration |
@@ -77,6 +77,11 @@
 | file manager | [Thunar](https://docs.xfce.org/xfce/thunar/start), [File Roller](https://gitlab.gnome.org/GNOME/file-roller) | file navigation и archive provider |
 | font stack | [JetBrains Mono](https://www.jetbrains.com/lp/mono/), [Nerd Fonts](https://www.nerdfonts.com/) | font family и patched glyph source |
 | privilege prompt | [hyprpolkitagent](https://wiki.hypr.land/Hypr-Ecosystem/hyprpolkitagent/) | Wayland polkit authentication agent |
+| dracula | [Dracula specification](https://draculatheme.com/spec), [таблица шестнадцати цветов](https://spec.draculatheme.com/) | палитры Dracula Classic и Alucard Classic, ступени UI-фона и акценты; таблица ANSI отдаёт `purple` место обычного синего, `pink` — обычного пурпурного, а ряд `bright_*` — места ярких, поэтому основной ряд семейства обычный, а второй уровень — `Bright`, и ряд `Dim` совпадает с основным; `orange` в шестнадцатицветный набор не входит и яркой пары не имеет; `bright_white`, `current_line`, `bg_darker`, `bg_lighter`, `bg_floating` и функциональные цвета в канон не отображаются и остаются сырьём палитры |
+| gruvbox | [gruvbox](https://github.com/morhetz/gruvbox), [gruvbox-contrib](https://github.com/morhetz/gruvbox-contrib), [терминальный порт dark](https://github.com/morhetz/gruvbox-contrib/blob/master/xresources/gruvbox-dark.xresources), [терминальный порт light](https://github.com/morhetz/gruvbox-contrib/blob/master/xresources/gruvbox-light.xresources) | палитра семейства, ступени контраста hard/medium/soft и градации bright/neutral/faded; таблицы шестнадцати цветов задают ряды `Dim` (`neutral_*` при обеих полярностях) и `Bright` (`bright_*` в тёмных вариантах, `faded_*` в светлых) |
+| nord | [Nord](https://www.nordtheme.com/docs/colors-and-palettes), [nord](https://github.com/nordtheme/nord), [терминальный порт](https://github.com/nordtheme/xresources/blob/develop/src/nord) | палитра `nord0`–`nord15` (Polar Night, Snow Storm, Frost, Aurora); светлый вариант — bright ambiance (применение той же палитры зеркально), а не отдельная тема; таблица шестнадцати цветов задаёт оттенки `nord11`, `nord14`, `nord13`, `nord9`, `nord15`, `nord8` и единственное отличие яркого ряда — `nord7` в месте яркого бирюзового; `nord12` — оранжевый Aurora вне ANSI-набора; `nord10` в порт не входит и остаётся третичным акцентом интерфейса, для которого канон имени не держит |
+| solarized | [Solarized](https://ethanschoonover.com/solarized/), [solarized](https://github.com/altercation/solarized), [таблица шестнадцати цветов](https://github.com/altercation/solarized/blob/master/README.md) | 16-цветная палитра `base03`–`base3` плюс восемь акцентов; dark и light — зеркальное применение базовых тонов, а не два набора цветов; колонка `16/8 TERMCOL` отдаёт `violet` место яркого пурпурного, `orange` — место яркого красного, а `base01`, `base00`, `base0`, `base1` — места ярких зелёного, жёлтого, синего и бирюзового; канон держит `orange` отдельным оттенком круга и выводит концы ANSI из нейтральной лестницы, поэтому ряды `Dim` и `Bright` совпадают всюду, кроме `magenta` |
+| catppuccin | [Catppuccin Style Guide](https://github.com/catppuccin/catppuccin/blob/main/docs/style-guide.md), [catppuccin/palette](https://github.com/catppuccin/palette), [терминальный порт foot](https://github.com/catppuccin/foot/blob/main/themes/catppuccin-mocha.ini) | четыре flavor'а (Latte, Frappe, Macchiato, Mocha), базовые роли (crust, mantle, base, surface, overlay, text, subtext) и четырнадцать акцентов; таблица обычных цветов отдаёт `pink` место пурпурного, `teal` — бирюзового, а `peach` остаётся оранжевым вне ANSI-набора; ряд ярких цветов в терминальных портах повторяет обычный по оттенкам и меняет только концы, поэтому семейство одноуровневое и ряды `Dim` и `Bright` берутся умолчанием; `mauve`, `maroon`, `sky`, `sapphire`, `lavender`, `rosewater` и `flamingo` в шестнадцатицветный набор не входят и остаются сырьём палитры; ведущий акцент семейства — `magenta` (`pink`), потому что upstream ведёт семейство `mauve`, а акцентом канон берёт только оттенок круга |
 
 ## Правило обновления
 

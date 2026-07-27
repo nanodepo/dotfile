@@ -1,0 +1,294 @@
+-- Hyprland config (Lua). Цвета приходят из активной темы формами color_*.
+-- Документация: https://wiki.hypr.land/Configuring/Start/
+-- Пример: https://github.com/hyprwm/Hyprland/blob/main/example/hyprland.lua
+
+
+------------------
+---- MONITORS ----
+------------------
+
+if "${settings_internalOutput}" ~= "" then
+    hl.monitor({ output = "${settings_internalOutput}", mode = "1920x1200", position = "1920x0", scale = 1 })
+end
+if "${settings_externalOutput}" ~= "" then
+    hl.monitor({ output = "${settings_externalOutput}", mode = "1920x1080", position = "0x0",    scale = 1 })
+end
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+
+
+---------------------
+---- MY PROGRAMS ----
+---------------------
+
+local terminal      = "uwsm app -- Alacritty.desktop"
+local fileManager   = "uwsm app -- thunar.desktop"
+local launcher      = "uwsm app -- fuzzel"
+local browser       = "uwsm app -- google-chrome.desktop"
+local lockScreen    = "uwsm app -- hyprlock"
+local clipboardMenu = "uwsm app -- sh -lc 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'"
+-- Подстановка slurp выполняется оболочкой в рантайме, а не движком рендера,
+-- поэтому доллар экранирован.
+local annotateShot  = "uwsm app -- sh -lc 'grim -g \"\$(slurp)\" - | swappy -f -'"
+
+
+-------------------
+---- AUTOSTART ----
+-------------------
+
+-- Синхронизация GTK/libadwaita выполняется модулем gtk.
+
+
+-----------------------
+---- LOOK AND FEEL ----
+-----------------------
+
+hl.config({
+    general = {
+        gaps_in  = 4,
+        gaps_out = 4,
+
+        border_size = 2,
+
+        col = {
+            active_border   = { colors = { "$(color_hypr_rgba accent)", "$(color_hypr_rgba accentAlt)" }, angle = 45 },
+            inactive_border = "$(color_hypr_rgba bgHigh)",
+        },
+
+        resize_on_border = false,
+        allow_tearing    = false,
+
+        layout = "master",
+    },
+
+    decoration = {
+        rounding = 8,
+
+        active_opacity   = 0.88,
+        inactive_opacity = 0.74,
+
+        shadow = {
+            enabled      = true,
+            range        = 4,
+            render_power = 4,
+            color        = $(color_hypr_argb bgDeep 0.933),
+        },
+
+        blur = {
+            enabled  = true,
+            size     = 4,
+            passes   = 2,
+            vibrancy = 0.1696,
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+})
+
+hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
+
+hl.animation({ leaf = "windows",     enabled = true, speed = 7,  bezier = "myBezier" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 7,  bezier = "default", style = "popin 80%" })
+hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "default" })
+hl.animation({ leaf = "borderangle", enabled = true, speed = 8,  bezier = "default" })
+hl.animation({ leaf = "fade",        enabled = true, speed = 7,  bezier = "default" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 6,  bezier = "default" })
+
+hl.config({
+    dwindle = {
+        preserve_split = true,
+    },
+})
+
+hl.config({
+    master = {
+        mfact             = 0.5,
+        orientation       = "left",
+        new_status        = "slave",
+        allow_small_split = true,
+    },
+})
+
+hl.config({
+    misc = {
+        force_default_wallpaper = 2,
+        disable_hyprland_logo   = false,
+        enable_anr_dialog       = false,
+    },
+})
+
+
+---------------
+---- INPUT ----
+---------------
+
+hl.config({
+    input = {
+        kb_layout  = "us,ru",
+        kb_variant = "",
+        kb_model   = "",
+        kb_options = "grp:alt_shift_toggle",
+        kb_rules   = "",
+
+        follow_mouse = 1,
+        sensitivity  = 0,
+
+        touchpad = {
+            natural_scroll = false,
+        },
+
+        float_switch_override_focus = 2,
+        mouse_refocus               = true,
+    },
+})
+
+hl.device({
+    name        = "epic-mouse-v1",
+    sensitivity = -0.5,
+})
+
+hl.gesture({ fingers = 3, direction = "vertical",   mod = "SUPER", scale = 1.5, action = "fullscreen" })
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+
+local mainMod = "SUPER"
+
+hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm app -- ~/.config/menu/power.sh"))
+hl.bind(mainMod .. " + N",         hl.dsp.exec_cmd("uwsm app -- ~/.config/menu/wifi.sh"))
+hl.bind(mainMod .. " + H",         hl.dsp.exec_cmd("uwsm app -- ~/.config/menu/keybinds.sh"))
+hl.bind(mainMod .. " + A",         hl.dsp.exec_cmd("uwsm app -- eww open --toggle calendar"))
+hl.bind(mainMod .. " + D",         hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + Space",         hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("~/.config/waybar/scripts/waybar-toggle.sh"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboardMenu))
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(annotateShot))
+hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd(lockScreen))
+
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("uwsm app -- hyprshot -o ~/Pictures/Screenshots -m window"))
+hl.bind("Print",               hl.dsp.exec_cmd("uwsm app -- hyprshot -o ~/Pictures/Screenshots -m output"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("uwsm app -- hyprshot -o ~/Pictures/Screenshots -m region"))
+
+hl.bind(mainMod .. " + O", hl.dsp.layout("addmaster"))
+hl.bind(mainMod .. " + P", hl.dsp.layout("removemaster"))
+
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+
+-- workspaces 1..10 (10 -> клавиша 0)
+for i = 1, 10 do
+    local key = i % 10
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+end
+
+hl.bind(mainMod .. " + F8",        hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Аудио (locked, для VOL +/- — ещё repeating)
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("~/.config/audio/scripts/volume.sh mute"),     { locked = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/audio/scripts/volume.sh down"),     { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/audio/scripts/volume.sh up"),       { locked = true, repeating = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("~/.config/audio/scripts/volume.sh mic-mute"), { locked = true })
+
+-- Подсветка (locked)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hardware/scripts/brightness.sh down"), { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("~/.config/hardware/scripts/brightness.sh up"),   { locked = true })
+
+
+--------------------
+---- SMART GAPS ----
+--------------------
+
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+
+hl.window_rule({
+    name        = "no-gaps-wtv1",
+    match       = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+hl.window_rule({
+    name        = "no-gaps-f1",
+    match       = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+
+
+---------------
+---- RULES ----
+---------------
+
+hl.window_rule({
+    name    = "telegram",
+    match   = { class = "org.telegram.desktop" },
+    float   = true,
+    size    = { 400, 800 },
+    move    = { 1145, 145 },
+    opacity = "1 override",
+})
+
+hl.window_rule({
+    name    = "alacritty",
+    match   = { class = "Alacritty" },
+    float   = true,
+    size    = { 780, 550 },
+})
+
+hl.window_rule({
+    name  = "open_file",
+    match = { title = "(Open Files|Open File)" },
+    float = true,
+    size  = { 900, 600 },
+})
+
+hl.window_rule({
+    name    = "chrome-opaque",
+    match   = { class = "google-chrome" },
+    opacity = "1 override",
+})
+
+-- Игровые окна непрозрачны всегда. Общая ступень прозрачности сессии красит
+-- полупрозрачным и клиент Steam, и кадр игры внутри слоя gamescope, а сквозь
+-- игру виден рабочий стол.
+hl.window_rule({
+    name    = "steam-opaque",
+    match   = { class = "steam" },
+    opacity = "1 override",
+})
+
+hl.window_rule({
+    name    = "gamescope-opaque",
+    match   = { class = "gamescope" },
+    opacity = "1 override",
+})
+
+-- Список друзей и всплывающие окна Steam приходят отдельными окнами класса
+-- steam и в тайловой сетке занимают половину экрана.
+hl.window_rule({
+    name  = "steam-friends",
+    match = { class = "steam", title = "Friends List" },
+    float = true,
+    size  = { 420, 700 },
+})

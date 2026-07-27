@@ -1,0 +1,24 @@
+background {
+    monitor =
+    path = ~/.config/hypr/wallpaper.png
+    blur_passes = 2
+    blur_size = 4
+}
+
+input-field {
+    monitor =
+    size = 250, 50
+    outline_thickness = 2
+    dots_size = 0.2
+    dots_spacing = 0.2
+    dots_center = true
+    outer_color = $(color_rgba bgBase 0)
+    inner_color = $(color_rgba fgBase 0.1)
+    font_color = $(color_rgb fgBase)
+    fade_on_empty = false
+    placeholder_text = <i>Password...</i>
+    hide_input = false
+    position = 0, -20
+    halign = center
+    valign = center
+}

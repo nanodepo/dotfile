@@ -1,0 +1,33 @@
+{
+  "name": "gtk",
+  "description": "Адаптер темы и настроек для приложений GTK 3/4. Интегрирует цвета палитры через CSS, настраивает шрифты и курсор.",
+  "packages": {
+    "official": [
+      "gtk3",
+      "gtk4",
+      "nwg-look",
+      "dconf",
+      "adw-gtk-theme"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/settings.ini.in",
+      "dest": "gtk-3.0/settings.ini"
+    },
+    {
+      "src": "resources/settings.ini.in",
+      "dest": "gtk-4.0/settings.ini"
+    },
+    {
+      "src": "resources/gtk.css.in",
+      "dest": "gtk-3.0/gtk.css"
+    },
+    {
+      "src": "resources/gtk.css.in",
+      "dest": "gtk-4.0/gtk.css"
+    }
+  ],
+  "units": []
+}

@@ -1,0 +1,21 @@
+{
+  "name": "btop",
+  "description": "Монитор ресурсов системы.",
+  "packages": {
+    "official": [
+      "btop"
+    ],
+    "aur": []
+  },
+  "resources": [
+    {
+      "src": "resources/btop.conf.in",
+      "dest": "btop/btop.conf"
+    },
+    {
+      "src": "resources/system.theme.in",
+      "dest": "btop/themes/system.theme"
+    }
+  ],
+  "units": []
+}

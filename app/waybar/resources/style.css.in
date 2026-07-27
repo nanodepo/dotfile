@@ -1,0 +1,93 @@
+/* Стиль панели. Цвета приходят из [data.palette]; нейтральный ANSI-ряд в
+   интерфейсной хроме не появляется. */
+
+@define-color bg_base $(color_hash bgBase);
+@define-color fg_base $(color_hash fgBase);
+@define-color fg_dim $(color_hash fgDim);
+@define-color accent $(color_hash accent);
+@define-color attn $(color_hash attention);
+@define-color warning $(color_hash warning);
+@define-color error $(color_hash error);
+
+/* Текст набран Mono-вариантом; иконки задаются отдельно в config через
+   Font Awesome 7 Free Solid. Кегль xs, начертание 700. */
+* {
+  font-family: "JetBrainsMono Nerd Font Mono";
+  font-size: ${settings_interfaceFontSizePt}pt;
+  font-weight: 700;
+  min-height: 0;
+}
+
+#waybar {
+  background: transparent;
+  color: @fg_base;
+}
+
+/* Отступы и фоны виджетов-таблеток */
+
+#workspaces,
+#tray,
+#battery,
+#network,
+#pulseaudio,
+#language,
+#clock,
+#custom-power {
+  background: @bg_base;
+  border-radius: 999px;
+  margin: 0 4px;
+  padding: 4px 12px;
+}
+
+#custom-power {
+  padding: 4px 1px 4px 3px;
+}
+
+#workspaces {
+  padding: 4px 6px;
+}
+
+/* Воркспейсы: цель нажатия — вся высота панели, подложка не меняется ни в
+   одном состоянии. */
+
+#workspaces button {
+  color: @fg_dim;
+  border: none;
+  padding: 0 4px 0 0;
+}
+
+#workspaces button.active {
+  color: @accent;
+}
+
+#workspaces button.urgent {
+  color: @error;
+}
+
+#workspaces button:hover {
+  color: @fg_base;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Батарея: full и выше 50 % остаются на fg_base панели; дальше — шкала
+   серьёзности attn → warning → error. */
+
+#battery.low {
+  color: @attn;
+}
+
+#battery.warning {
+  color: @warning;
+}
+
+#battery.critical {
+  color: @error;
+}
+
+/* Сеть: обрыв — отклонение, требующее взгляда, но не действия, поэтому attn, а
+   не error. Перечёркнутый глиф несёт тот же смысл без цвета. */
+
+#network.disconnected {
+  color: @attn;
+}

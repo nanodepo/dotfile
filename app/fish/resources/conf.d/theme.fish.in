@@ -1,0 +1,42 @@
+# Подсветка оболочки. Файл сортируется после `conf.d/fish_frozen_theme.fish`,
+# который оставила миграция fish 4.3 с палитрой Solarized: побеждает последний
+# `set --global`, поэтому чужие значения переопределяются, а чужой файл остаётся
+# нетронутым.
+#
+# Цвет объявляется каноническим именем темы, а не именем ANSI. Имена ANSI на
+# концах набора — black, white и их яркий ряд — привязаны к концам нейтральной
+# лестницы по абсолютной светлоте, поэтому на одной полярности они лежат на
+# стороне текста, а на другой сливаются с фоном. Канон полярности не знает:
+# лестница fgBase → fgMuted → fgSoft → fgDim читается на любом фоне.
+
+set -g fish_color_command $(color_hex fgBase)
+set -g fish_color_param $(color_hex fgMuted)
+set -g fish_color_quote $(color_hex green)
+set -g fish_color_error $(color_hex error)
+set -g fish_color_comment $(color_hex fgDim)
+set -g fish_color_autosuggestion $(color_hex fgDim)
+set -g fish_color_redirection $(color_hex cyanBright)
+set -g fish_color_operator $(color_hex cyanBright)
+set -g fish_color_end $(color_hex cyanBright)
+set -g fish_color_escape $(color_hex cyanBright)
+set -g fish_color_cwd $(color_hex green)
+set -g fish_color_cwd_root $(color_hex red)
+set -g fish_color_keyword $(color_hex fgBase)
+set -g fish_color_option $(color_hex fgMuted)
+
+# Выделение и совпадение поиска: подложка — каноническая роль selection, текст
+# поверх неё — верх лестницы. Пара объявляется целиком, потому что фон без
+# своего текста наследует цвет строки и прячет её на подложке.
+set -g fish_color_selection $(color_hex fgBase) --background=$(color_hex selection)
+set -g fish_color_search_match $(color_hex fgBase) --background=$(color_hex selection)
+
+# Пейджер завершений: сама подпись читается как параметр, описание — как
+# комментарий рядом с ней; выбранная строка повторяет подложку выделения.
+set -g fish_pager_color_completion $(color_hex fgMuted)
+set -g fish_pager_color_description $(color_hex fgDim)
+set -g fish_pager_color_prefix $(color_hex accent) --underline
+set -g fish_pager_color_progress $(color_hex fgDim)
+set -g fish_pager_color_selected_background --background=$(color_hex selection)
+set -g fish_pager_color_selected_completion $(color_hex fgBase)
+set -g fish_pager_color_selected_description $(color_hex fgMuted)
+set -g fish_pager_color_selected_prefix $(color_hex accent) --underline

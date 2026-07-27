@@ -1,0 +1,10 @@
+{
+  "name": "restic",
+  "description": "Инструмент для создания зашифрованных резервных копий.",
+  "packages": {
+    "official": ["restic"],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}
