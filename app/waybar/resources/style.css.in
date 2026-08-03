@@ -26,6 +26,9 @@
 /* Отступы и фоны виджетов-таблеток */
 
 #workspaces,
+#custom-claude-5h,
+#custom-claude-7d,
+#custom-codex-7d,
 #tray,
 #battery,
 #network,
@@ -90,4 +93,17 @@
 
 #network.disconnected {
   color: @attn;
+}
+
+/* Лимиты подписок */
+#custom-claude-5h.warning,
+#custom-claude-7d.warning,
+#custom-codex-7d.warning {
+  color: @warning;
+}
+
+#custom-claude-5h.critical,
+#custom-claude-7d.critical,
+#custom-codex-7d.critical {
+  color: @error;
 }

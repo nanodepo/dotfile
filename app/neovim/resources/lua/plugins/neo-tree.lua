@@ -35,9 +35,12 @@ return {
             follow_current_file = { enabled = true },  -- автоматически подсвечивать активный файл
             use_libuv_file_watcher = true,             -- мгновенно реагировать на изменения с диска
             filtered_items = {
-                visible = false,        -- скрытые файлы по умолчанию не видны
-                hide_dotfiles = false,  -- но dotfiles НЕ считать скрытыми (Go-проекты их активно используют)
-                hide_gitignored = true, -- gitignored — скрывать
+                visible = false,
+                -- Ничего не фильтруем: дерево всегда показывает все файлы.
+                hide_dotfiles = false,
+                hide_gitignored = false,
+                hide_ignored = false,
+                hide_hidden = false,
             },
         },
         window = {

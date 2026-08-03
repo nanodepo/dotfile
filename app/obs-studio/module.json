@@ -1,0 +1,12 @@
+{
+  "name": "obs-studio",
+  "description": "OBS Studio — программа для записи видео и стриминга.",
+  "packages": {
+    "official": [
+      "obs-studio"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": []
+}

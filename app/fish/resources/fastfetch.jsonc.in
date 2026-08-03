@@ -45,33 +45,7 @@
 
     "break",
 
-    // Лимиты подписок CLI-агентов: пятичасовое и недельное окно на каждого.
-    // Строку рисует скрипт — он же держит кэш, поэтому сеть в приветствие не
-    // попадает. Шесть индексов палитры задают цвет точек по остатку (запас,
-    // предупреждение, исчерпание), самого пакмана, приглушённой дорожки без
-    // значения и знака отказа источника.
-    {
-      "type": "command",
-      "key": "󰧑 5h",
-      "text": "~/.config/fastfetch/scripts/claude-limits.sh session --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
-    },
-    {
-      "type": "command",
-      "key": "󰧑 7d",
-      "text": "~/.config/fastfetch/scripts/claude-limits.sh weekly --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
-    },
-    {
-      "type": "command",
-      "key": "󰅴 5h",
-      "text": "~/.config/fastfetch/scripts/codex-limits.sh session --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
-    },
-    {
-      "type": "command",
-      "key": "󰅴 7d",
-      "text": "~/.config/fastfetch/scripts/codex-limits.sh weekly --colors $(color_xterm256 ok),$(color_xterm256 warning),$(color_xterm256 error),$(color_xterm256 yellow),$(color_xterm256 fgDim),$(color_xterm256 attention)"
-    },
 
-    "break",
 
     { "type": "colors", "symbol": "circle" }
   ]

@@ -18,8 +18,7 @@ module_packages
 module_render
 module_units
 
-chmod +x "$XDG_CONFIG_HOME/fastfetch/scripts/claude-limits.sh"
-chmod +x "$XDG_CONFIG_HOME/fastfetch/scripts/codex-limits.sh"
+
 
 if ! module_config_only; then
     # Обновление плагинов fisher

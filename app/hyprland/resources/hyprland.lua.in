@@ -8,7 +8,7 @@
 ------------------
 
 if "${settings_internalOutput}" ~= "" then
-    hl.monitor({ output = "${settings_internalOutput}", mode = "1920x1200", position = "1920x0", scale = 1 })
+    hl.monitor({ output = "${settings_internalOutput}", mode = "1680x1050", position = "1920x0", scale = 1 })
 end
 if "${settings_externalOutput}" ~= "" then
     hl.monitor({ output = "${settings_externalOutput}", mode = "1920x1080", position = "0x0",    scale = 1 })
@@ -291,4 +291,18 @@ hl.window_rule({
     match = { class = "steam", title = "Friends List" },
     float = true,
     size  = { 420, 700 },
+})
+
+hl.window_rule({
+    name    = "mpv",
+    match   = { class = "mpv" },
+    float   = true,
+    opacity = "1 override",
+})
+
+hl.window_rule({
+    name    = "imv",
+    match   = { class = "imv" },
+    float   = true,
+    opacity = "1 override",
 })

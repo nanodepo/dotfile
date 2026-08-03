@@ -42,14 +42,6 @@
     {
       "src": "resources/fastfetch.jsonc.in",
       "dest": "fastfetch/config.jsonc"
-    },
-    {
-      "src": "resources/scripts/claude-limits.sh",
-      "dest": "fastfetch/scripts/claude-limits.sh"
-    },
-    {
-      "src": "resources/scripts/codex-limits.sh",
-      "dest": "fastfetch/scripts/codex-limits.sh"
     }
   ],
   "units": []

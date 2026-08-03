@@ -7,7 +7,10 @@
   "margin": "4 2 4 2",
 
   "modules-left": [
-    "hyprland/workspaces"
+    "hyprland/workspaces",
+    "custom/claude-5h",
+    "custom/claude-7d",
+    "custom/codex-7d"
   ],
 
   "modules-center": [
@@ -97,5 +100,24 @@
 
     "tooltip": true,
     "tooltip-format": "{:%e %B, %A}"
+  },
+
+  "custom/claude-5h": {
+    "exec": "~/.config/waybar/scripts/claude-limits.sh session",
+    "interval": 60,
+    "return-type": "json",
+    "tooltip": false
+  },
+  "custom/claude-7d": {
+    "exec": "~/.config/waybar/scripts/claude-limits.sh weekly",
+    "interval": 60,
+    "return-type": "json",
+    "tooltip": false
+  },
+  "custom/codex-7d": {
+    "exec": "~/.config/waybar/scripts/codex-limits.sh weekly",
+    "interval": 60,
+    "return-type": "json",
+    "tooltip": false
   }
 }
