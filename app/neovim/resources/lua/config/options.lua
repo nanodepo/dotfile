@@ -58,3 +58,9 @@ opt.completeopt = { "menu", "menuone", "noselect" }
 opt.timeoutlen = 500       -- мс ожидания продолжения комбинации (для which-key-подобных)
 opt.confirm = true         -- спрашивать про несохранённые буферы вместо отказа
 opt.shortmess:append("c")  -- подавлять "match X of Y" в popup-меню — шумит
+
+-- Путь к глобальным CLI/LSP-пакетам npm (~/.npm-global/bin)
+local npm_bin = vim.fn.expand("~/.npm-global/bin")
+if vim.fn.isdirectory(npm_bin) == 1 and not string.find(vim.env.PATH, npm_bin, 1, true) then
+    vim.env.PATH = npm_bin .. ":" .. vim.env.PATH
+end

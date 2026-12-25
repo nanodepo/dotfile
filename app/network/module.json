@@ -5,7 +5,8 @@
     "official": [
       "networkmanager",
       "iwd",
-      "nm-connection-editor"
+      "nm-connection-editor",
+      "wireless-regdb"
     ],
     "aur": []
   },

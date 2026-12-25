@@ -13,6 +13,7 @@
   },
   "resources": [
     { "src": "resources/hyprland.lua.in", "dest": "hypr/hyprland.lua" },
+    { "src": "resources/scripts/game-monitor.sh.in", "dest": "hypr/scripts/game-monitor.sh" },
     { "src": "resources/hyprpaper.conf.in", "dest": "hypr/hyprpaper.conf" },
     { "src": "resources/hyprlock.conf.in", "dest": "hypr/hyprlock.conf" },
     { "src": "resources/hypridle.conf", "dest": "hypr/hypridle.conf" },

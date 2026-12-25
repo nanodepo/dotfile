@@ -8,9 +8,8 @@
 
   "modules-left": [
     "hyprland/workspaces",
-    "custom/claude-5h",
-    "custom/claude-7d",
-    "custom/codex-7d"
+    "custom/codex-limits",
+    "custom/gemini-limits"
   ],
 
   "modules-center": [
@@ -102,20 +101,20 @@
     "tooltip-format": "{:%e %B, %A}"
   },
 
-  "custom/claude-5h": {
-    "exec": "~/.config/waybar/scripts/claude-limits.sh session",
+  "custom/claude-limits": {
+    "exec": "~/.config/waybar/scripts/claude-limits.sh",
     "interval": 60,
     "return-type": "json",
     "tooltip": false
   },
-  "custom/claude-7d": {
-    "exec": "~/.config/waybar/scripts/claude-limits.sh weekly",
+  "custom/codex-limits": {
+    "exec": "~/.config/waybar/scripts/codex-limits.sh",
     "interval": 60,
     "return-type": "json",
     "tooltip": false
   },
-  "custom/codex-7d": {
-    "exec": "~/.config/waybar/scripts/codex-limits.sh weekly",
+  "custom/gemini-limits": {
+    "exec": "~/.config/waybar/scripts/gemini-limits.sh",
     "interval": 60,
     "return-type": "json",
     "tooltip": false

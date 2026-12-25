@@ -24,6 +24,16 @@
 
 (deflisten net "~/.config/eww/scripts/netrate.sh CloudflareWARP")
 
+;; Статус «…» запускает запрос при открытии дашборда и по кнопке обновления.
+(defpoll pipeline :interval "5s"
+  :initial '{"title":"GitLab","status":"…","time":"","stages":[]}'
+  :run-while {matches(pipeline.status, "^(…|created|preparing|waiting_for_resource|pending|running|canceling)\$")}
+  "~/.config/eww/scripts/pipeline.sh")
+
+(defpoll labstar :interval "60s"
+  :initial '{"status":"…","ok":false,"fresh":false,"cpu":0,"ram":0,"disk":0,"io":0,"net":"","http":"","saved":"","failed":0,"queue":false,"late":false}'
+  "~/.config/eww/scripts/labstar.sh")
+
 ;; --- виджеты -------------------------------------------------------------
 
 (defwidget metric [name value failed]
@@ -43,6 +53,67 @@
       (metric :name "RAM" :value ram :failed {ram == "?"})
       (metric :name "NET" :value net :failed {matches(net, "not found")}))))
 
+(defwidget server-graph [title reading]
+  (box :space-evenly false :spacing 10 :tooltip "За последние 30 минут"
+    (label :text title :xalign 0 :width 38 :class "metric-name")
+    (graph :value reading :time-range "30m" :min 0 :max 100 :dynamic false
+           :width 160 :height 26 :thickness 2 :line-style "round")
+    (label :text "\${reading}%" :width 42 :xalign 1
+           :class {reading >= 90 ? "server-alert" : "metric-value"})))
+
+(defwidget server-panel []
+  (box :orientation "v" :space-evenly false :spacing 12
+       :halign "start" :valign "center" :class "server-panel"
+    (box :space-evenly false :spacing 12
+      (label :text "Labstar" :class "server-title" :xalign 0 :hexpand true)
+      (label :text {labstar.status} :tooltip "labstar.com.ua/health"
+             :class {labstar.ok ? "server-ok" : "server-alert"}))
+    (label :visible {!labstar.fresh} :class "metric-failed"
+           :text "Нет свежих данных VPS")
+    (box :visible {labstar.fresh} :orientation "v" :space-evenly false :spacing 8
+      (server-graph :title "CPU" :reading {labstar.cpu})
+      (server-graph :title "RAM" :reading {labstar.ram})
+      (box :space-evenly false
+        (label :text "Диск  \${labstar.disk}%" :xalign 0 :hexpand true
+               :class {labstar.disk >= 80 ? "server-alert" : "metric-value"})
+        (label :text "I/O  \${labstar.io}%"))
+      (label :text {labstar.net} :xalign 0)
+      (box :space-evenly false :tooltip "Ответы за последние 5 минут"
+        (label :text "HTTP  \${labstar.total}" :xalign 0 :hexpand true)
+        (label :text {labstar.http} :class {labstar.failed > 0 ? "server-alert" : "metric-name"}))
+      (box :space-evenly false
+        (label :text {labstar.queue ? "Queue ✓" : "Queue ✗"} :xalign 0 :hexpand true
+               :class {labstar.queue ? "server-ok" : "server-alert"})
+        (label :text "Бэкап  \${labstar.saved}" :class {labstar.late ? "server-alert" : "metric-name"})))))
+
+(defwidget ci-mark [item]
+  (label :text {item.mark} :tooltip {item.status}
+         :class "ci-status ci-\${item.status}"))
+
+(defwidget ci-panel []
+  (box :orientation "v" :space-evenly false :spacing 12
+       :halign "end" :valign "center" :class "ci-panel"
+    (box :space-evenly false :spacing 12
+      (label :class "ci-title" :text {pipeline.title} :tooltip {pipeline.title}
+             :xalign 0 :hexpand true :limit-width 28)
+      (label :class "ci-status ci-\${pipeline.status}" :text {pipeline.status})
+      (label :class "ci-time" :text {pipeline.time})
+      (button :class "ci-refresh" :tooltip "Обновить"
+              :onclick "eww update pipeline='{\"title\":\"GitLab\",\"status\":\"…\",\"time\":\"\",\"stages\":[]}'"
+        (label :text "↻")))
+    (for stage in {pipeline.stages}
+      (box :orientation "v" :space-evenly false :spacing 4
+        (box :space-evenly false :spacing 8
+          (ci-mark :item stage)
+          (label :class "ci-stage" :text {stage.name} :limit-width 32))
+        (for job in {stage.jobs}
+          (button :class "ci-job" :onclick "xdg-open '\${job.url}'"
+                  :tooltip "\${job.name} · \${job.status}"
+            (box :space-evenly false :spacing 8
+              (ci-mark :item job)
+              (label :text {job.name} :xalign 0 :hexpand true :limit-width 28)
+              (label :class "ci-time" :text {job.time}))))))))
+
 ;; `centerbox` держит средний элемент в геометрическом центре независимо от
 ;; размеров крайних элементов. Два вложенных контейнера центрируют панель по
 ;; вертикали и горизонтали во всём окне.
@@ -51,9 +122,9 @@
              :hexpand true :vexpand true
     (box)
     (centerbox :orientation "h" :hexpand true
-      (box)
+      (server-panel)
       (panel)
-      (box))
+      (ci-panel))
     (box)))
 
 ;; --- окна ----------------------------------------------------------------

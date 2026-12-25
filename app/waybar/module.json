@@ -11,6 +11,7 @@
     { "src": "resources/scripts/waybar-toggle.sh", "dest": "waybar/scripts/waybar-toggle.sh" },
     { "src": "resources/scripts/claude-limits.sh", "dest": "waybar/scripts/claude-limits.sh" },
     { "src": "resources/scripts/codex-limits.sh", "dest": "waybar/scripts/codex-limits.sh" },
+    { "src": "resources/scripts/gemini-limits.sh", "dest": "waybar/scripts/gemini-limits.sh" },
     { "src": "resources/systemd/waybar.service", "dest": "systemd/user/waybar.service" }
   ],
   "units": ["waybar.service"]

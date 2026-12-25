@@ -2,7 +2,7 @@
   "name": "neovim",
   "description": "Текстовый редактор Neovim с конфигурацией на lua (lazy.nvim, LSP, Treesitter).",
   "packages": {
-    "official": ["neovim", "python-pynvim", "wl-clipboard"],
+    "official": ["neovim", "python-pynvim", "wl-clipboard", "tree-sitter-cli"],
     "aur": []
   },
   "resources": [
@@ -15,6 +15,7 @@
     { "src": "resources/lua/plugins/colorscheme.lua.in", "dest": "nvim/lua/plugins/colorscheme.lua" },
     { "src": "resources/lua/plugins/format.lua", "dest": "nvim/lua/plugins/format.lua" },
     { "src": "resources/lua/plugins/lsp.lua", "dest": "nvim/lua/plugins/lsp.lua" },
+    { "src": "resources/lua/plugins/markdown.lua", "dest": "nvim/lua/plugins/markdown.lua" },
     { "src": "resources/lua/plugins/neo-tree.lua", "dest": "nvim/lua/plugins/neo-tree.lua" },
     { "src": "resources/lua/plugins/telescope.lua", "dest": "nvim/lua/plugins/telescope.lua" },
     { "src": "resources/lua/plugins/treesitter.lua", "dest": "nvim/lua/plugins/treesitter.lua" },

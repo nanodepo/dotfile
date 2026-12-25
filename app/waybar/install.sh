@@ -21,6 +21,7 @@ module_render
 chmod +x "$XDG_CONFIG_HOME/waybar/scripts/waybar-toggle.sh"
 chmod +x "$XDG_CONFIG_HOME/waybar/scripts/claude-limits.sh"
 chmod +x "$XDG_CONFIG_HOME/waybar/scripts/codex-limits.sh"
+chmod +x "$XDG_CONFIG_HOME/waybar/scripts/gemini-limits.sh"
 
 module_units
 

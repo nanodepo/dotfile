@@ -16,6 +16,14 @@ decorations = "None"
 # Выделение уходит и в CLIPBOARD, не только в PRIMARY.
 save_to_clipboard = true
 
+# Shift+Enter терминал по умолчанию отдаёт тем же CR, что и Enter, поэтому
+# приложение их не различает. Биндинг шлёт отдельный код клавиши, который
+# TUI-редакторы ввода (Claude Code и подобные) читают как перенос строки.
+[[keyboard.bindings]]
+key = "Enter"
+mods = "Shift"
+chars = "\u001B[13;2u"
+
 [colors.primary]
 background = "$(color_hash bgBase)"
 foreground = "$(color_hash fgBase)"
@@ -47,3 +55,165 @@ blue    = "$(color_hash ansi12)"
 magenta = "$(color_hash ansi13)"
 cyan    = "$(color_hash ansi14)"
 white   = "$(color_hash ansi15)"
+
+# --- Ctrl-коды для русской раскладки (сгенерировано) ---
+# Alacritty не ищет латинский символ клавиши при не-латинской раскладке,
+# поэтому Ctrl+<буква> в кириллице не превращается в управляющий байт.
+# Каждая запись отдаёт код той клавиши, на которой буква физически стоит.
+# Буква пишется строчной: при нажатом Shift Alacritty сверяет биндинг и с
+# символом без модификаторов, поэтому заглавный вариант дал бы второе
+# совпадение и клавиша сработала бы дважды.
+
+[[keyboard.bindings]]
+key = "й"
+mods = "Control"
+chars = "\u0011"  # Ctrl+Q
+
+[[keyboard.bindings]]
+key = "ц"
+mods = "Control"
+chars = "\u0017"  # Ctrl+W
+
+[[keyboard.bindings]]
+key = "у"
+mods = "Control"
+chars = "\u0005"  # Ctrl+E
+
+[[keyboard.bindings]]
+key = "к"
+mods = "Control"
+chars = "\u0012"  # Ctrl+R
+
+[[keyboard.bindings]]
+key = "е"
+mods = "Control"
+chars = "\u0014"  # Ctrl+T
+
+[[keyboard.bindings]]
+key = "н"
+mods = "Control"
+chars = "\u0019"  # Ctrl+Y
+
+[[keyboard.bindings]]
+key = "г"
+mods = "Control"
+chars = "\u0015"  # Ctrl+U
+
+[[keyboard.bindings]]
+key = "ш"
+mods = "Control"
+chars = "\u0009"  # Ctrl+I
+
+[[keyboard.bindings]]
+key = "щ"
+mods = "Control"
+chars = "\u000F"  # Ctrl+O
+
+[[keyboard.bindings]]
+key = "з"
+mods = "Control"
+chars = "\u0010"  # Ctrl+P
+
+[[keyboard.bindings]]
+key = "х"
+mods = "Control"
+chars = "\u001B"  # Ctrl+[
+
+[[keyboard.bindings]]
+key = "ъ"
+mods = "Control"
+chars = "\u001D"  # Ctrl+]
+
+[[keyboard.bindings]]
+key = "ф"
+mods = "Control"
+chars = "\u0001"  # Ctrl+A
+
+[[keyboard.bindings]]
+key = "ы"
+mods = "Control"
+chars = "\u0013"  # Ctrl+S
+
+[[keyboard.bindings]]
+key = "в"
+mods = "Control"
+chars = "\u0004"  # Ctrl+D
+
+[[keyboard.bindings]]
+key = "а"
+mods = "Control"
+chars = "\u0006"  # Ctrl+F
+
+[[keyboard.bindings]]
+key = "п"
+mods = "Control"
+chars = "\u0007"  # Ctrl+G
+
+[[keyboard.bindings]]
+key = "р"
+mods = "Control"
+chars = "\u0008"  # Ctrl+H
+
+[[keyboard.bindings]]
+key = "о"
+mods = "Control"
+chars = "\u000A"  # Ctrl+J
+
+[[keyboard.bindings]]
+key = "л"
+mods = "Control"
+chars = "\u000B"  # Ctrl+K
+
+[[keyboard.bindings]]
+key = "д"
+mods = "Control"
+chars = "\u000C"  # Ctrl+L
+
+[[keyboard.bindings]]
+key = "я"
+mods = "Control"
+chars = "\u001A"  # Ctrl+Z
+
+[[keyboard.bindings]]
+key = "ч"
+mods = "Control"
+chars = "\u0018"  # Ctrl+X
+
+[[keyboard.bindings]]
+key = "с"
+mods = "Control"
+chars = "\u0003"  # Ctrl+C
+
+[[keyboard.bindings]]
+key = "м"
+mods = "Control"
+chars = "\u0016"  # Ctrl+V
+
+[[keyboard.bindings]]
+key = "и"
+mods = "Control"
+chars = "\u0002"  # Ctrl+B
+
+[[keyboard.bindings]]
+key = "т"
+mods = "Control"
+chars = "\u000E"  # Ctrl+N
+
+[[keyboard.bindings]]
+key = "ь"
+mods = "Control"
+chars = "\u000D"  # Ctrl+M
+
+# Копирование и вставка самого терминала.
+
+[[keyboard.bindings]]
+key = "с"
+mods = "Control|Shift"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "м"
+mods = "Control|Shift"
+action = "Paste"
+
+# --- конец блока русской раскладки ---

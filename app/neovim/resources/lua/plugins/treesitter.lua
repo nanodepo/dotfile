@@ -14,6 +14,7 @@ local languages = {
     "gitcommit", "gitignore", "diff",
     "python", "javascript", "typescript", "tsx",
     "rust", "php", "phpdoc", "html", "css",
+    "svelte",
 }
 
 return {

@@ -1,0 +1,20 @@
+{
+  "name": "kwybars",
+  "description": "Фоновый аудио-визуализатор для Wayland на базе PipeWire.",
+  "packages": {
+    "official": [],
+    "aur": [
+      "kwybars-bin"
+    ]
+  },
+  "resources": [
+    {
+      "src": "resources/config.toml.in",
+      "dest": "kwybars/config.toml"
+    }
+  ],
+  "units": [
+    "kwybars.service"
+  ],
+  "systemUnits": []
+}

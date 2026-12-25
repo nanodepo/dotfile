@@ -124,6 +124,34 @@ return {
             vim.lsp.enable("ts_ls")
         end
 
+        -- svelte — Svelte language server
+        if vim.fn.executable("svelteserver") == 1 then
+            vim.lsp.config("svelte", {
+                cmd = { "svelteserver", "--stdio" },
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("svelte")
+        end
+
+        -- html — HTML language server
+        if vim.fn.executable("vscode-html-language-server") == 1 then
+            vim.lsp.config("html", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("html")
+        end
+
+        -- cssls — CSS language server
+        if vim.fn.executable("vscode-css-language-server") == 1 then
+            vim.lsp.config("cssls", {
+                on_attach = on_attach,
+                capabilities = capabilities,
+            })
+            vim.lsp.enable("cssls")
+        end
+
         -- rust_analyzer — Rust language server
         if vim.fn.executable("rust-analyzer") == 1 then
             vim.lsp.config("rust_analyzer", {

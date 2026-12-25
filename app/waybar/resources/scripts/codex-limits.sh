@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
 # codex-limits.sh — получение лимитов подписки Codex для Waybar.
 #
-# Возвращает JSON-строку вида: {"text": "7d 30% 2d21h", "class": "ok"}
-# Данные берутся из API и кэшируются.
+# Возвращает JSON с остатками квоты за оба периода.
+# Данные берутся из Codex App Server и кэшируются.
 
 set -euo pipefail
 
-CREDENTIALS="${CODEX_AUTH:-$HOME/.codex/auth.json}"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/codex-limits.json"
-ENDPOINT="https://chatgpt.com/backend-api/codex/usage"
 
 DASH='—'
 QUERY='?'
-FOREVER='∞'
 
 LONG_WINDOW=86400
 
@@ -20,15 +17,11 @@ LONG_WINDOW=86400
 TTL=60
 STALE=3600
 
-WINDOW=""
 MODE="line"
 
 usage() {
     cat <<EOT
-Использование: codex-limits.sh <session|weekly> [опции]
-
-  session   короткое окно; пока Codex его не ограничивает (5h)
-  weekly    недельное окно (7d)
+Использование: codex-limits.sh [опции]
 
   --ttl <сек>                     возраст кэша до обновления, по умолчанию $TTL
   --refresh                       обновить кэш и выйти
@@ -37,7 +30,6 @@ EOT
 
 while (( $# )); do
     case "$1" in
-        session | weekly) WINDOW="$1" ;;
         --ttl) TTL="${2-}" && shift ;;
         --refresh) MODE="refresh" ;;
         -h | --help)
@@ -53,61 +45,78 @@ while (( $# )); do
     shift
 done
 
-left_for() {
-    local s="$1"
-    (( s <= 0 )) && { printf '0m'; return; }
-    if (( s >= 86400 )); then
-        printf '%dd%02dh' $(( s / 86400 )) $(( s % 86400 / 3600 ))
-    elif (( s >= 3600 )); then
-        printf '%dh%02dm' $(( s / 3600 )) $(( s % 3600 / 60 ))
-    else
-        printf '%dm' $(( s / 60 ))
+# Pango окрашивает только подпись периода и процент.
+format_window() {
+    local period="$1" left="$2" color
+
+    if [[ ! "$left" =~ ^[0-9]+$ ]]; then
+        printf '%s %s' "$period" "$left"
+        return
     fi
+
+    if (( left < 15 )); then
+        color='#e05252'
+    elif (( left < 50 )); then
+        color='#e89b50'
+    else
+        printf '%s %s%%' "$period" "$left"
+        return
+    fi
+
+    printf "<span foreground='%s'>%s %s%%</span>" "$color" "$period" "$left"
 }
 
 output_json() {
-    printf '{"text": "%s", "class": "%s"}\n' "$1" "$2"
+    printf '{"text":"Codex: %s | %s"}\n' "$(format_window 5h "$1")" "$(format_window 7d "$2")"
 }
 
-get_prefix() {
-    if [[ "$WINDOW" == "session" ]]; then
-        printf "5h"
-    else
-        printf "7d"
-    fi
-}
+# Удерживаем stdio открытым до ответа сервера.
+read_rate_limits() (
+    local line reply
+    coproc CODEX_SERVER { exec timeout --kill-after=2s 10s codex app-server --listen stdio://; }
+    local server_pid="$CODEX_SERVER_PID" input="${CODEX_SERVER[1]}" output="${CODEX_SERVER[0]}"
+    trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
 
-pending() {
-    output_json "$(get_prefix) $DASH" "pending"
-}
+    printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"waybar","version":"1.0.0"}}}' >&"$input" || return 1
+    while IFS= read -r -u "$output" line; do
+        reply="$(jq -c 'select(.id == 1)' <<< "$line")" || return 1
+        [[ -n "$reply" ]] || continue
+        jq -e '.result | objects' <<< "$reply" >/dev/null || return 1
+        break
+    done
+    [[ -n "$reply" ]] || return 1
 
-failed() {
-    output_json "$(get_prefix) $QUERY" "failed"
-}
+    printf '%s\n' '{"method":"initialized"}' '{"id":2,"method":"account/rateLimits/read"}' >&"$input" || return 1
+    while IFS= read -r -u "$output" line; do
+        reply="$(jq -c 'select(.id == 2)' <<< "$line")" || return 1
+        [[ -n "$reply" ]] || continue
 
-unlimited() {
-    output_json "$(get_prefix) 0% $FOREVER" "ok"
-}
+        # Приводим ответ к формату существующего кэша.
+        jq -ce '
+          def window:
+            if (.windowDurationMins | type) == "number" and (.usedPercent | type) == "number"
+            then {limit_window_seconds: (.windowDurationMins * 60), used_percent: .usedPercent}
+            else null
+            end;
+          .result.rateLimits | objects
+          | {rate_limit: {primary_window: (.primary | window), secondary_window: (.secondary | window)}}
+        ' <<< "$reply"
+        return $?
+    done
+    return 1
+)
 
 refresh() {
-    local token account tmp
+    local tmp
     mkdir -p "$(dirname "$CACHE")" || return 1
 
     exec 9>"$CACHE.lock" || return 1
     flock -n 9 || return 0
 
-    command -v jq >/dev/null 2>&1 || return 1
-    token="$(jq -r '.tokens.access_token // empty' "$CREDENTIALS" 2>/dev/null)"
-    account="$(jq -r '.tokens.account_id // empty' "$CREDENTIALS" 2>/dev/null)"
-    [[ -n "$token" ]] || return 1
+    command -v codex >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 1
 
     tmp="$(mktemp "$CACHE.XXXXXX")" || return 1
-    if curl -fsS --max-time 10 "$ENDPOINT" \
-        -H "Authorization: Bearer $token" \
-        -H "chatgpt-account-id: $account" \
-        -H 'originator: codex_cli_rs' \
-        -H 'User-Agent: codex-limits/1.0' \
-        -o "$tmp" && jq -e '.rate_limit' "$tmp" >/dev/null 2>&1; then
+    if read_rate_limits >"$tmp"; then
         mv -f "$tmp" "$CACHE"
     else
         rm -f "$tmp"
@@ -130,12 +139,6 @@ case "$MODE" in
         ;;
 esac
 
-[[ -n "$WINDOW" ]] || {
-    echo "codex-limits: не задано окно (session или weekly)" >&2
-    usage >&2
-    exit 2
-}
-
 age=$STALE
 if [[ -f "$CACHE" ]]; then
     age=$(( $(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || echo 0) ))
@@ -143,47 +146,41 @@ fi
 (( age >= TTL )) && refresh_detached
 
 if ! command -v jq >/dev/null 2>&1; then
-    failed
+    output_json "$QUERY" "$QUERY"
     exit 0
 fi
 
 if [[ ! -f "$CACHE" ]]; then
-    if [[ -r "$CREDENTIALS" ]]; then pending; else failed; fi
+    if command -v codex >/dev/null 2>&1; then
+        output_json "$DASH" "$DASH"
+    else
+        output_json "$QUERY" "$QUERY"
+    fi
     exit 0
 fi
 
 if (( age >= STALE )); then
-    failed
+    output_json "$QUERY" "$QUERY"
     exit 0
 fi
 
-read -r used reset_at < <(
-    jq -r --arg w "$WINDOW" --argjson long "$LONG_WINDOW" '
-      [.rate_limit.primary_window, .rate_limit.secondary_window]
-      | map(select(type == "object" and .limit_window_seconds != null))
-      | sort_by(.limit_window_seconds) as $wins
-      | (if $w == "weekly"
-         then $wins | map(select(.limit_window_seconds >= $long)) | last
-         else $wins | map(select(.limit_window_seconds <  $long)) | first
-         end) as $o
-      | if ($o | type) == "object"
-        then "\($o.used_percent // 0 | floor) \($o.reset_at // 0)"
-        else "- -" end' "$CACHE" 2>/dev/null
-)
-
-if [[ ! "$used" =~ ^[0-9]+$ ]]; then
-    if [[ "$WINDOW" == "session" ]]; then unlimited; else failed; fi
-    exit 0
+if limits="$(jq -er --argjson long "$LONG_WINDOW" '
+      def remaining($used):
+        if ($used | type) == "number"
+        then [(100 - $used | floor), 0] | max | [., 100] | min
+        else "?"
+        end;
+      .rate_limit | objects
+      | [.primary_window, .secondary_window]
+      | map(select(type == "object" and (.limit_window_seconds | type) == "number"))
+      | sort_by(.limit_window_seconds) as $windows
+      | ($windows | map(select(.limit_window_seconds < $long)) | first) as $session
+      | ($windows | map(select(.limit_window_seconds >= $long)) | last) as $weekly
+      | [($session | if . == null then "∞" else remaining(.used_percent) end),
+         remaining($weekly.used_percent)]
+      | @tsv' "$CACHE" 2>/dev/null)" && [[ -n "$limits" ]]; then
+    read -r session weekly <<< "$limits"
+    output_json "$session" "$weekly"
+else
+    output_json "$QUERY" "$QUERY"
 fi
-
-left=$(( 100 - used ))
-class="ok"
-if (( left < 15 )); then
-    class="critical"
-elif (( left < 30 )); then
-    class="warning"
-fi
-
-time_str="$(left_for $(( reset_at - $(date +%s) )))"
-output_json "$(get_prefix) ${used}% ${time_str}" "$class"
-

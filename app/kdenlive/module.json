@@ -1,0 +1,13 @@
+{
+  "name": "kdenlive",
+  "description": "Свободный видеоредактор Kdenlive.",
+  "packages": {
+    "official": [
+      "kdenlive"
+    ],
+    "aur": []
+  },
+  "resources": [],
+  "units": [],
+  "systemUnits": []
+}

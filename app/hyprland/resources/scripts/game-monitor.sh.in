@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# game-monitor.sh — переключение игрового режима дисплея (один монитор / два монитора).
+# Шаблон модуля hyprland.
+
+INTERNAL="${settings_internalOutput:-eDP-1}"
+EXTERNAL="${settings_externalOutput:-HDMI-A-1}"
+INTERNAL_MODE="1680x1050"
+INTERNAL_POS="1920x0"
+INTERNAL_SCALE="1"
+
+# Проверяем, запущен ли Hyprland
+if ! command -v hyprctl >/dev/null 2>&1 || ! pgrep -x Hyprland >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Проверяем наличие утилиты jq
+if ! command -v jq >/dev/null 2>&1; then
+    echo "game-monitor: требуется утилита jq" >&2
+    exit 1
+fi
+
+send_notification() {
+    local title="\$1"
+    local msg="\$2"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Display" -u low -i video-display "\$title" "\$msg"
+    fi
+}
+
+# 1. Проверяем, подключен ли внешний монитор
+if ! hyprctl monitors all -j | jq -e --arg name "\$EXTERNAL" '.[] | select(.name == \$name)' >/dev/null 2>&1; then
+    send_notification "Игровой режим дисплея" "Внешний монитор (\$EXTERNAL) не подключён"
+    exit 0
+fi
+
+# 2. Проверяем текущее состояние внутреннего монитора
+# hyprctl monitors -j выводит только активные (включённые) мониторы
+if hyprctl monitors -j | jq -e --arg name "\$INTERNAL" '.[] | select(.name == \$name)' >/dev/null 2>&1; then
+    # Внутренний монитор активен -> отключаем его для игры
+    hyprctl keyword monitor "\$INTERNAL,disable" >/dev/null
+    send_notification "Игровой режим дисплея" "Встроенный экран (\$INTERNAL) отключён"
+else
+    # Внутренний монитор отключён -> возвращаем его в строй
+    hyprctl keyword monitor "\$INTERNAL,\$INTERNAL_MODE,\$INTERNAL_POS,\$INTERNAL_SCALE" >/dev/null
+    send_notification "Обычный режим дисплея" "Встроенный экран (\$INTERNAL) включён"
+fi

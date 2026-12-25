@@ -56,6 +56,44 @@
   color: $(color_hash attention);
 }
 
+.server-panel {
+  margin-left: 48px;
+  padding: 16px;
+  background-color: $(color_hash bgBase);
+  border: 2px solid $(color_hash border);
+  border-radius: 8px;
+
+  label { font-size: ${settings_interfaceFontSizePt}pt; }
+  graph { color: $(color_hash accent); background-color: $(color_hash bgHigh); }
+  .server-title, .server-ok, .server-alert { font-weight: 700; }
+  .server-ok { color: $(color_hash ok); }
+  .server-alert { color: $(color_hash error); }
+}
+
+// --- GitLab CI -------------------------------------------------------------
+
+.ci-panel {
+  margin-right: 48px;
+  padding: 16px;
+  background-color: $(color_hash bgBase);
+  border: 2px solid $(color_hash border);
+  border-radius: 8px;
+
+  label { font-size: ${settings_interfaceFontSizePt}pt; }
+  .ci-title, .ci-stage, .ci-status { font-weight: 700; }
+  .ci-stage, .ci-time { color: $(color_hash fgMuted); }
+  .ci-job { padding: 0 0 0 20px; }
+  .ci-job:hover { background-color: $(color_hash bgHigh); }
+  .ci-refresh { padding: 0 4px; }
+  .ci-refresh label { font-size: 16px; }
+  .ci-refresh:hover label { color: $(color_hash accent); }
+  .ci-status { color: $(color_hash fgSoft); }
+  .ci-success { color: $(color_hash ok); }
+  .ci-running { color: $(color_hash accent); }
+  .ci-failed { color: $(color_hash error); }
+  .ci-manual, .ci-offline { color: $(color_hash attention); }
+}
+
 // --- календарь --------------------------------------------------------------
 
 .calendar-widget {

@@ -13,6 +13,7 @@ echo "==> Применение модуля $MODULE_NAME"
 
 module_packages
 module_render
+chmod +x "$XDG_CONFIG_HOME/hypr/scripts/game-monitor.sh" 2>/dev/null || true
 
 # Обои получаются из активной темы: подобранное изображение из `wallpapers/`
 # либо ровная заливка `bgBase`. Тот же файл читает экран блокировки.

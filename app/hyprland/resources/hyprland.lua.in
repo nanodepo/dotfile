@@ -174,6 +174,8 @@ hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("~/.config/waybar/scripts/way
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboardMenu))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(annotateShot))
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd(lockScreen))
+hl.bind(mainMod .. " + G",         hl.dsp.exec_cmd("~/.config/hypr/scripts/game-monitor.sh"))
+hl.bind("XF86Display",             hl.dsp.exec_cmd("~/.config/hypr/scripts/game-monitor.sh"), { locked = true })
 
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("uwsm app -- hyprshot -o ~/Pictures/Screenshots -m window"))
 hl.bind("Print",               hl.dsp.exec_cmd("uwsm app -- hyprshot -o ~/Pictures/Screenshots -m output"))
@@ -261,6 +263,22 @@ hl.window_rule({
     match = { title = "(Open Files|Open File)" },
     float = true,
     size  = { 900, 600 },
+})
+
+hl.window_rule({
+    name   = "thunar-rename",
+    match  = { class = "thunar", title = "^(Rename|Переименовать|Переименование|Bulk Rename|Массовое переименование).*" },
+    float  = true,
+    center = true,
+    size   = { 550, 250 },
+})
+
+hl.window_rule({
+    name   = "thunar-rename-initial",
+    match  = { class = "thunar", initial_title = "^(Rename|Переименовать|Переименование|Bulk Rename|Массовое переименование).*" },
+    float  = true,
+    center = true,
+    size   = { 550, 250 },
 })
 
 hl.window_rule({
